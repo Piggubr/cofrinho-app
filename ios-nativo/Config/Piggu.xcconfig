@@ -6,6 +6,10 @@ GOOGLE_IOS_CLIENT_ID = 80166136253-1q8bc11ukmail1pr6bg0iq67btb9a360.apps.googleu
 GOOGLE_IOS_URL_SCHEME = com.googleusercontent.apps.80166136253-1q8bc11ukmail1pr6bg0iq67btb9a360
 GOOGLE_SERVER_CLIENT_ID = 80166136253-iun0d3ano0st9kdfvl94e803dbjloa6t.apps.googleusercontent.com
 
+// Apple ID do app (App Store Connect > App Information, numero publico). Com ele, a tela de
+// atualizar (D-201) abre a ficha do Piggu na App Store; vazio, abre a busca da loja.
+PIGGU_APP_STORE_ID =
+
 // Anúncios do plano gratuito (D-180 e D-203). Debug: os ids de teste do Google ("Test Ad").
 // Release: os ids reais da AdMob (não são segredo). Sem o do banner, o app sai sem anúncio; o do
 // app fica o de teste, porque o SDK exige um. Os dois mudam juntos.
