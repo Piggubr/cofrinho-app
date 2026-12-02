@@ -119,6 +119,9 @@ jobs:
 
       - name: AAB de produção
         env:
+          # Ids reais da AdMob (D-202), variáveis do repositório (não são segredo). Vazias, o AAB sai sem banner.
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
           PIGGU_UPLOAD_KEYSTORE_SENHA: ${{ secrets.PIGGU_UPLOAD_KEYSTORE_SENHA }}
           PIGGU_UPLOAD_KEY_ALIAS: ${{ secrets.PIGGU_UPLOAD_KEY_ALIAS }}
           PIGGU_UPLOAD_KEY_SENHA: ${{ secrets.PIGGU_UPLOAD_KEY_SENHA }}
