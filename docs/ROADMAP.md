@@ -45,6 +45,7 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 
 ## Feito recentemente
 
+- 02/12/2026: toda subida para produção exige uma versão nova X.Y.Z no `VERSION` da raiz, conferida no PR para a `main` pelo check "Versao do projeto"; `scripts/subir-versao.sh` muda o VERSION, os poms e o site, e a Release passa a se chamar `vX.Y.Z` (D-204).
 - 26/11/2026: aviso de "atualize o app": o gateway responde `426 ATUALIZE_O_APP` ao app abaixo da versão mínima (`PIGGU_VERSAO_MINIMA_ANDROID` e `_IOS`, desligadas por padrão), e o iOS manda a versão no `User-Agent` e mostra a tela de atualizar, como o Android já fazia (D-201).
 - 26/11/2026: Android: banner não personalizado da AdMob no Painel e nos Lançamentos para conta gratuita e adulta, com os ids de teste no debug e os reais do release por `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (D-202, Tarefas 2 e 3 do plano de anúncios).
 - 14/11/2026: "Apagar gasto" e "Era uma receita" na edição do gasto no iOS e no Android (o apagar só existia deslizando), "Era uma receita" no site e `POST /api/expenses/{id}/virar-receita` no backend (D-199).

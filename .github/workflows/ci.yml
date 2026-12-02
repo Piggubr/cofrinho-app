@@ -44,6 +44,28 @@ jobs:
             exit 1
           fi
 
+  # Toda subida para producao leva uma versao nova (D-204). Em todo PR e push, o VERSION da
+  # raiz precisa ser X.Y.Z e igual aos poms do backend e ao package.json do site; no PR para a
+  # main, tambem maior que o VERSION que esta na main (1.0.0, depois 1.0.1...). Para subir:
+  # bash scripts/subir-versao.sh [patch|minor|major|X.Y.Z]. Check obrigatorio da main e da develop.
+  versao-do-projeto:
+    name: Versao do projeto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Conferir a versao
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [[ "$BASE" == "main" ]]; then
+            git fetch --no-tags --depth=1 origin main
+            # Antes do primeiro VERSION na main, qualquer versao serve.
+            da_main=$(git show FETCH_HEAD:VERSION 2>/dev/null || echo 0.0.0)
+            bash scripts/conferir-versao.sh "$da_main"
+          else
+            bash scripts/conferir-versao.sh
+          fi
+
   segredos:
     name: Segredos (gitleaks)
     runs-on: ubuntu-latest
@@ -451,6 +473,7 @@ jobs:
   publicar:
     name: Publicar no servidor
     needs:
+      - versao-do-projeto
       - segredos
       - lint
       - backup
@@ -503,9 +526,9 @@ jobs:
           printf '%s\n%s\n' "$TOKEN" "$DIGESTS" |
           ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes "$USUARIO@$HOST" "$GITHUB_SHA"
 
-  # Cada publicacao vira uma versao em Releases: tag vAAAA.MM.DD (.2, .3... se sair mais de
-  # uma no dia) e as notas geradas dos PRs que entraram desde a versao anterior. E o
-  # changelog do app e o numero que as lojas vao pedir.
+  # Cada publicacao vira uma versao em Releases: tag vX.Y.Z com o VERSION do commit publicado
+  # (D-204; antes era a data, vAAAA.MM.DD, D-037) e as notas geradas dos PRs que
+  # entraram desde a versao anterior. E o changelog do que foi ao ar.
   versao:
     name: Versao e notas
     needs: publicar
@@ -518,11 +541,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          base="v$(TZ=America/Sao_Paulo date +%Y.%m.%d)"
-          tag=$base
-          n=1
-          while gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; do
-            n=$((n + 1))
-            tag="$base.$n"
-          done
+          versao=$(gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GH_REPO/contents/VERSION?ref=$GITHUB_SHA" | tr -d '[:space:]')
+          tag="v$versao"
+          # O check "Versao do projeto" ja exige uma versao maior em todo PR para a main, entao
+          # a tag so existe se alguem passou por cima da regra.
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "::error::A versao $tag ja existe em Releases. O deploy foi feito; suba a versao na develop e publique de novo para ter as notas."
+            exit 1
+          fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes

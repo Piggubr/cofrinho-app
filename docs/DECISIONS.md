@@ -67,7 +67,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-034](#d-034-só-a-main-publica-com-chave-ssh-presa-ao-script) | Só a `main` publica, com chave SSH presa ao script | Valendo |
 | [D-035](#d-035-imagens-montadas-no-ci-para-arm-com-rollback-automático) | Imagens montadas no CI, para ARM, com rollback automático | Valendo |
 | [D-036](#d-036-monitoramento-no-próprio-servidor) | Monitoramento no próprio servidor | Valendo |
-| [D-037](#d-037-versão-de-produção-pela-data) | Versão de produção pela data | Valendo |
+| [D-037](#d-037-versão-de-produção-pela-data) | Versão de produção pela data | Substituída por D-204 |
 | [D-069](#d-069-repositório-privado) | Repositório privado | Valendo |
 | [D-070](#d-070-e-mails-pela-resend) | E-mails pela Resend | Valendo |
 | [D-149](#d-149-cada-família-guarda-até-1-gb-de-fotos) | Cada família guarda até 1 GB de fotos | Valendo |
@@ -195,6 +195,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-201](#d-201-gateway-recusa-com-426-o-app-abaixo-da-versão-mínima-e-o-ios-mostra-a-tela-de-atualizar) | Gateway recusa com 426 o app abaixo da versão mínima, e o iOS mostra a tela de atualizar | Valendo |
 | [D-202](#d-202-banner-do-plano-gratuito-no-android-release-sem-ids-da-admob-sai-sem-banner) | Banner do plano gratuito no Android; release sem ids da AdMob sai sem banner | Valendo |
 | [D-203](#d-203-banner-do-plano-gratuito-no-ios-release-sem-id-do-banner-sai-sem-banner) | Banner do plano gratuito no iOS; Release sem id do banner sai sem banner | Valendo |
+| [D-204](#d-204-toda-subida-para-produção-leva-uma-versão-nova-xyz-no-arquivo-version) | Toda subida para produção leva uma versão nova X.Y.Z, no arquivo VERSION | Valendo |
 
 ---
 
@@ -631,7 +632,7 @@ no fim, em vez de ganhar um motivo inventado.
 
 ## D-037: Versão de produção pela data
 - Data: 23/10/2026 ([PR #58](https://github.com/Piggubr/cofrinho-app/pull/58))
-- Situação: Valendo
+- Situação: Substituída por D-204
 - Contexto: faltava um histórico do que foi ao ar e quando.
 - Decisão: depois de publicar, o job "Versao e notas" cria uma Release `vAAAA.MM.DD` (com `.2`, `.3` no mesmo dia), com as notas dos PRs que entraram.
 - Alternativas: não registradas.
@@ -2165,3 +2166,14 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: falhar o Release sem os ids, que quebraria o CI até a conta AdMob existir; deixar os ids no código Swift, que espalha configuração; iniciar o SDK na abertura do app, que carrega o Google para quem é Premium ou menor sem necessidade.
 - Consequências: um Arquivo para o TestFlight sem os ids reais sai sem anúncio, e ninguém percebe pelo build: antes de enviar a versão com anúncios, conferir o `Piggu.xcconfig`. O SDK traz o próprio manifesto de privacidade, que o Xcode junta ao do app; o formulário de privacidade da App Store precisa declarar a AdMob (Tarefa 6). Os testes rodam no CI; a verificação no simulador e no iPad (conta gratuita, Premium, modo avião, demo, fonte grande, iPad redimensionado) e os prints ficam para a revisão, porque o ambiente que fez o PR não tem Xcode.
 - Onde ver: `ios-nativo/Piggu/Core/Auth/Conta.swift`, `ios-nativo/PigguTests/AnunciosTests.swift`, `ios-nativo/Piggu/Telas/Componentes/BannerDeAnuncio.swift`, `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/Piggu/Info.plist`, `ios-nativo/Config/Piggu.xcconfig`, `ios-nativo/Piggu.xcodeproj/project.pbxproj`
+
+## D-204: Toda subida para produção leva uma versão nova X.Y.Z, no arquivo VERSION
+- Data: 02/12/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu que cada subida para produção exija uma versão nova (1.0.0, depois 1.0.1...); o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a versão de produção era a data da publicação (D-037), criada depois do deploy, e nada obrigava a dizer qual versão estava saindo. Os poms do backend e o `package.json` do site estavam parados em 1.0.0 desde 12/10/2026, em 13 lugares que ninguém mudava.
+- Decisão: a versão de produção (backend e site, que saem juntos no mesmo deploy) mora no arquivo `VERSION`, na raiz, no formato X.Y.Z. O job "Versao do projeto" do CI, obrigatório na `main` e na `develop`, roda `scripts/conferir-versao.sh`: em todo PR e push, o `VERSION` precisa ser X.Y.Z e igual ao `backend/pom.xml`, à versão do pai nos poms dos serviços e ao `frontend/package.json` e `package-lock.json`; no PR para a `main` (da `develop` ou de um `hotfix/...`), também maior que o `VERSION` da `main`, número a número (1.0.10 > 1.0.9). "Publicar no servidor" depende dele, e "Versao e notas" passa a criar a Release `vX.Y.Z` com o `VERSION` do commit publicado (falha se a tag já existir). Para subir, `bash scripts/subir-versao.sh` (correção, 1.0.0 → 1.0.1), `minor`, `major` ou uma versão exata, que muda os 14 arquivos de uma vez; o commit vai para a `develop` antes do PR para a `main`. A primeira versão é a 1.0.0, a que os poms e o site já tinham; como a `main` ainda não tem `VERSION`, ela conta como 0.0.0 no primeiro PR.
+- Alternativas: tirar a versão do `backend/pom.xml` como fonte única, que obriga o CI e o site a ler XML do Maven; subir a versão sozinho no merge, pelo CI, que precisa de um token com permissão de push na `main` protegida e esconde de quem abre o PR qual versão sai; exigir uma etiqueta no PR, que fica fora do código; controlar também os apps nativos, que já têm a versão das lojas (`MARKETING_VERSION` e `versionName`, hoje 2.0.0), sobem por outro caminho e são comparados pelo gateway (D-201).
+- Consequências: todo PR da `develop` para a `main` precisa de um commit de versão antes; sem ele, o check fica vermelho e diz o comando. Depois de um hotfix, o PR da `main` para a `develop` leva a versão nova junto. As Releases antigas ficam com o nome por data; as novas são `v1.0.0`, `v1.0.1`... Os apps nativos continuam com a própria versão e o próprio número de build. Os checks obrigatórios mudaram: acrescentar "Versao do projeto" nas regras da `main` e da `develop` no GitHub (`docs/branches.md`).
+- Onde ver: `VERSION`, `scripts/conferir-versao.sh`, `scripts/subir-versao.sh`, `.github/workflows/ci.yml` (jobs "Versao do projeto" e "Versao e notas"), `.github/rulesets/main.json`, `.github/rulesets/develop.json`, `docs/branches.md`, [implantação, seção 8, "Versões"](implantacao-producao.md#8-deploy-automático-pelo-github-actions)
