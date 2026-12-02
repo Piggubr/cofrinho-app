@@ -32,7 +32,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // O nativo entra como 2.0.0 do mesmo app das lojas (D-057).
-        versionCode = 206
+        versionCode = 207
         versionName = "2.0.0"
         // Anúncios do plano gratuito (D-180): os ids de teste do Google, que mostram "Test Ad".
         manifestPlaceholders["admobAppId"] = ADMOB_APP_DE_TESTE
