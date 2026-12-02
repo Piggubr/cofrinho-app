@@ -346,7 +346,7 @@ Receitas), em [`docs/prints/etapa-4/`](docs/prints/etapa-4/); os da etapa 5 (org
 
 ## Versão e envio
 
-Versão 2.0.0 (`MARKETING_VERSION`), build 8 (`CURRENT_PROJECT_VERSION`, com a develop de 26/11/2026: D-197 a D-200; o build 7 foi enviado em 12/11; o envio seguinte sobe para 9), Bundle ID
+Versão 2.0.0 (`MARKETING_VERSION`), build 9 (`CURRENT_PROJECT_VERSION`, com o aviso de atualizar o app, D-201, e os anúncios do plano gratuito, D-203; o build 7 foi enviado em 12/11 e o 8 é o da release de 27/11; o envio seguinte sobe para 10), Bundle ID
 `br.com.piggu.app`, time `H766LA27ZJ`, assinatura automática. Entitlements: push
 (`aps-environment`, que o Xcode troca para production ao exportar), App Group
 `group.br.com.piggu.app` (o widget também), Entrar com Apple e os domínios associados de
