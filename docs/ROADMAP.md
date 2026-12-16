@@ -23,7 +23,6 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 - Abrir um grupo "Nativo" no TestFlight, agora que a etapa 4 do iOS está pronta.
 - App Store Connect: grupo "Piggu Premium" com os produtos `br.com.piggu.premium.mensal` e `.anual`, preços, notificações V2 em `/api/billing/webhooks/app-store` e `APP_STORE_APP_APPLE_ID` no servidor (D-094).
 - iOS nativo: liberar o 2.0.0 (build 6), enviado em 10/11 com a data na edição do gasto (D-185), para o grupo de testes no TestFlight (com o Dudu). O build 7 (correções da auditoria, D-195) foi enviado em 12/11. O build 8 (develop de 26/11, D-197 a D-200) está no repositório e sai quando o Dudu pedir; o envio seguinte sobe `CURRENT_PROJECT_VERSION` para 9 ([ios-nativo/README](../ios-nativo/README.md)).
-- iOS nativo: foto do recibo no +, num PR à parte (D-098).
 - Medir a abertura do 2.0.0 num iPhone de verdade (Instruments, App Launch): a meta é menos de 1 segundo até o Painel com cache (D-095).
 - Abrir o acesso fechado (Cloudflare Access) antes de mandar o app para a revisão da Apple.
 - Android: mapa dentro do app (Maps Compose) quando houver a chave do Google Maps (D-125).
@@ -45,6 +44,7 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 
 ## Feito recentemente
 
+- 16/12/2026: iOS nativo: "Foto do recibo" no +, como no site: abre o lançar gasto já com a câmera lendo a nota, pelo leitor que o gasto já tinha (D-098 e D-205).
 - 26/11/2026: aviso de "atualize o app": o gateway responde `426 ATUALIZE_O_APP` ao app abaixo da versão mínima (`PIGGU_VERSAO_MINIMA_ANDROID` e `_IOS`, desligadas por padrão), e o iOS manda a versão no `User-Agent` e mostra a tela de atualizar, como o Android já fazia (D-201).
 - 26/11/2026: Android: banner não personalizado da AdMob no Painel e nos Lançamentos para conta gratuita e adulta, com os ids de teste no debug e os reais do release por `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (D-202, Tarefas 2 e 3 do plano de anúncios).
 - 14/11/2026: "Apagar gasto" e "Era uma receita" na edição do gasto no iOS e no Android (o apagar só existia deslizando), "Era uma receita" no site e `POST /api/expenses/{id}/virar-receita` no backend (D-199).

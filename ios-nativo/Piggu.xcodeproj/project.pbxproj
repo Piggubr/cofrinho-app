@@ -511,7 +511,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Piggu/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Piggu;
-				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para a sua foto de perfil e a foto do que você não comprou no Girls Math.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para ler a nota dos seus gastos, para a sua foto de perfil e para a foto do que você não comprou no Girls Math.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "O Piggu usa o Face ID para travar o app, se você ligar isso no Perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -549,7 +549,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Piggu/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Piggu;
-				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para a sua foto de perfil e a foto do que você não comprou no Girls Math.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para ler a nota dos seus gastos, para a sua foto de perfil e para a foto do que você não comprou no Girls Math.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "O Piggu usa o Face ID para travar o app, se você ligar isso no Perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
