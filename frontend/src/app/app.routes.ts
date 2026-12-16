@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard, perfilGuard, termosGuard } from './core/auth/auth.guard';
+import { aceitePendenteGuard, autenticadoGuard, cpfPendenteGuard, perfilGuard, termosGuard } from './core/auth/auth.guard';
 import { TelaDeErro } from './features/erros/tela-de-erro';
 
 /**
@@ -26,6 +26,11 @@ export const routes: Routes = [
     path: 'termos',
     loadComponent: () => import('./features/legal/termos').then((m) => m.Termos),
   },
+  // Aberta: o Google Play pede um link que funcione sem o app (D-197).
+  {
+    path: 'excluir-conta',
+    loadComponent: () => import('./features/legal/excluir-conta').then((m) => m.ExcluirConta),
+  },
   // Termos novos ainda nao aceitos param aqui antes de qualquer outra tela.
   // Aberta: o link do e-mail pode ser aberto sem sessao, em outro aparelho.
   {
@@ -49,7 +54,7 @@ export const routes: Routes = [
   },
   {
     path: 'aceite',
-    canActivate: [autenticadoGuard],
+    canActivate: [autenticadoGuard, aceitePendenteGuard],
     loadComponent: () => import('./features/aceite/aceite').then((m) => m.Aceite),
   },
   // Como quer ser chamado e data de nascimento, uma vez, antes do resto.
@@ -62,7 +67,7 @@ export const routes: Routes = [
 
   {
     path: 'cpf',
-    canActivate: [autenticadoGuard, termosGuard],
+    canActivate: [autenticadoGuard, termosGuard, cpfPendenteGuard],
     loadComponent: () => import('./features/cpf/cpf').then((m) => m.Cpf),
   },
   {

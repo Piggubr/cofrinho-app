@@ -20,6 +20,8 @@ final class Sessao {
     }
 
     private(set) var estado: Estado = .verificando
+    /// O gateway recusou esta versao (426 ATUALIZE_O_APP, D-201): a tela de atualizar cobre o app.
+    private(set) var precisaAtualizar = false
     let cliente: ClienteDaAPI
     let cache: Cache
     let fila: FilaDeGastos
@@ -47,6 +49,9 @@ final class Sessao {
                 },
                 aoPerderSessao: {
                     await MainActor.run { self?.saiu() }
+                },
+                aoPrecisarAtualizar: {
+                    await MainActor.run { self?.precisaAtualizar = true }
                 })
         }
     }
@@ -127,6 +132,20 @@ final class Sessao {
 
     /// Senha nova pelo link do e-mail. Todas as sessoes da conta caem: se havia uma aqui,
     /// sai dela tambem.
+    /// O link de senha nova ja venceu? Para avisar ao abrir, antes de digitar (IOS-14).
+    /// shortcut: sem rota que so confira o link, manda uma senha que o backend sempre recusa; ele
+    /// confere o link antes da senha (RedefinicaoDeSenha.redefinir). Trocar por uma rota de
+    /// conferencia quando o backend tiver.
+    func linkDeSenhaVenceu(_ token: String) async -> Bool {
+        do {
+            let _: SemCorpo = try await cliente.post(
+                "/auth/senha/redefinir", corpo: PedidoDeSenhaNova(token: token, novaSenha: "-"), aberta: true)
+            return false
+        } catch {
+            return (error as? ErroDaAPI)?.codigo == "LINK_INVALIDO"
+        }
+    }
+
     func redefinirSenha(token: String, novaSenha: String) async throws {
         let _: SemCorpo = try await cliente.post(
             "/auth/senha/redefinir", corpo: PedidoDeSenhaNova(token: token, novaSenha: novaSenha), aberta: true)

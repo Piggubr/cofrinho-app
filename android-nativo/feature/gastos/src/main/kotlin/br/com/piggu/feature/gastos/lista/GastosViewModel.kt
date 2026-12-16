@@ -1,5 +1,8 @@
 package br.com.piggu.feature.gastos.lista
 
+import br.com.piggu.core.ui.formatos.TETO_DO_GASTO
+import br.com.piggu.core.ui.formatos.dataPedeConfirmacao
+import br.com.piggu.core.ui.formatos.problemaDoValor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.piggu.core.data.Carga
@@ -69,8 +72,15 @@ interface AcoesDosGastos {
     fun mudarCategoria(categoria: String) {}
     fun mudarValor(valor: java.math.BigDecimal?) {}
     fun mudarCompartilhado(compartilhado: Boolean) {}
+    fun mudarData(data: java.time.LocalDate) {}
     fun salvarEdicao() {}
+    fun salvarEdicaoMesmoAssim() {}
+    fun corrigirDataDaEdicao() {}
     fun fecharEdicao() {}
+    fun apagarDaEdicao() {}
+    fun pedirReceita() {}
+    fun cancelarReceita() {}
+    fun virarReceita() {}
 
     /** Deslizou: a parcela com próximas pergunta antes; o resto some e espera o "Desfazer". */
     fun excluir(gasto: Gasto) {}
@@ -101,7 +111,8 @@ interface AcoesDosGastos {
     fun exportar() {}
     fun csvEntregue() {}
 
-    fun esquecerRecusados() {}
+    /** O gasto recusado na fila sai do aviso (e do aparelho). */
+    fun dispensarRecusado(idDoEnvio: String) {}
     fun avisoMostrado() {}
 }
 
@@ -142,6 +153,7 @@ class GastosViewModel internal constructor(
             EstadoDosGastos(mes = mes, mesAtual = mes, moeda = sessao.usuario?.preferencias?.moeda, eu = sessao.usuario?.id)
         },
     )
+    private val hoje = java.time.LocalDate.now(relogio)
     val estado: StateFlow<EstadoDosGastos> = estadoAtual.asStateFlow()
 
     private val recarga = MutableStateFlow(0)
@@ -177,7 +189,7 @@ class GastosViewModel internal constructor(
         }
         fila?.let { fila ->
             viewModelScope.launch { fila.aguardando.collect { lista -> estadoAtual.update { it.copy(aguardando = lista) } } }
-            viewModelScope.launch { fila.recusados.collect { n -> estadoAtual.update { it.copy(recusados = n) } } }
+            viewModelScope.launch { fila.recusados.collect { lista -> estadoAtual.update { it.copy(recusados = lista) } } }
         }
         carregarRegras()
     }
@@ -221,13 +233,14 @@ class GastosViewModel internal constructor(
     override fun limparFiltros() =
         estadoAtual.update { it.copy(busca = "", filtroDeCategoria = null, filtroDePagamento = FiltroDePagamento.Todas) }
 
-    // Editar (item, categoria, valor e, de quem lançou, o compartilhado)
+    // Editar (item, categoria, valor, data e, de quem lançou, o compartilhado)
 
     override fun abrirEdicao(gasto: Gasto) = estadoAtual.update {
         it.copy(
             edicao = EdicaoDoGasto(
                 gasto, gasto.item, gasto.categoria, gasto.valor, gasto.compartilhado == true,
                 podeCompartilhar = it.ehMeu(gasto) && it.comCompanhia,
+                podeApagar = it.podeApagar(gasto),
             ),
         )
     }
@@ -239,15 +252,56 @@ class GastosViewModel internal constructor(
     override fun mudarCategoria(categoria: String) = editar { it.copy(categoria = categoria) }
     override fun mudarValor(valor: java.math.BigDecimal?) = editar { it.copy(valor = valor) }
     override fun mudarCompartilhado(compartilhado: Boolean) = editar { it.copy(compartilhado = compartilhado) }
+    override fun mudarData(data: java.time.LocalDate) = editar { it.copy(data = data.toString(), confirmarData = false) }
+    override fun corrigirDataDaEdicao() = editar { it.copy(confirmarData = false) }
+    override fun salvarEdicaoMesmoAssim() = salvar(dataConfirmada = true)
     override fun fecharEdicao() = estadoAtual.update { it.copy(edicao = null) }
 
-    override fun salvarEdicao() {
-        val edicao = estadoAtual.value.edicao ?: return
+    override fun salvarEdicao() = salvar(dataConfirmada = false)
+
+    // Apagar e "Era uma receita" de dentro da edição: tocar no gasto é o caminho natural (D-199).
+
+    override fun apagarDaEdicao() {
+        val gasto = estadoAtual.value.edicao?.gasto ?: return
+        fecharEdicao()
+        excluir(gasto)
+    }
+
+    override fun pedirReceita() = editar { it.copy(confirmarReceita = true) }
+    override fun cancelarReceita() = editar { it.copy(confirmarReceita = false) }
+
+    override fun virarReceita() {
+        val edicao = estadoAtual.value.edicao?.copy(confirmarReceita = false) ?: return
+        if (edicao.salvando) return
+        estadoAtual.update { it.copy(edicao = edicao.copy(salvando = true, erro = null)) }
+        viewModelScope.launch {
+            try {
+                financas.virarReceita(edicao.gasto.id)
+                estadoAtual.update { it.copy(edicao = null, aviso = Mensagem(R.string.gastos_virou_receita, listOf(edicao.gasto.item))) }
+                lancamentos.avisar()
+            } catch (falha: ErroDaApi) {
+                estadoAtual.update { it.copy(edicao = it.edicao?.copy(salvando = false, erro = mensagemDeErro(falha))) }
+            }
+        }
+    }
+
+    private fun salvar(dataConfirmada: Boolean) {
+        val edicao = estadoAtual.value.edicao?.copy(confirmarData = false) ?: return
         if (edicao.salvando) return
         val item = edicao.item.trim()
         val valor = edicao.valor
-        if (item.isEmpty() || valor == null || valor.signum() < 0) {
+        if (item.isEmpty()) {
             estadoAtual.update { it.copy(edicao = edicao.copy(erro = MensagemDeErro.DoApp(R.string.gastos_confira_nome_e_valor))) }
+            return
+        }
+        problemaDoValor(valor, TETO_DO_GASTO)?.let { problema ->
+            estadoAtual.update { it.copy(edicao = edicao.copy(erro = MensagemDeErro.DoApp(problema))) }
+            return
+        }
+        checkNotNull(valor)
+        // Só a data trocada pergunta: o gasto antigo que já estava lá não.
+        if (!dataConfirmada && edicao.data != edicao.gasto.data && dataPedeConfirmacao(java.time.LocalDate.parse(edicao.data), hoje)) {
+            estadoAtual.update { it.copy(edicao = edicao.copy(confirmarData = true)) }
             return
         }
         estadoAtual.update { it.copy(edicao = edicao.copy(salvando = true, erro = null)) }
@@ -255,7 +309,10 @@ class GastosViewModel internal constructor(
             try {
                 val salvo = financas.editarGasto(
                     edicao.gasto.id,
-                    EdicaoDeGasto(item, edicao.categoria, valor, edicao.compartilhado.takeIf { edicao.podeCompartilhar }),
+                    EdicaoDeGasto(
+                        item, edicao.categoria, valor, edicao.compartilhado.takeIf { edicao.podeCompartilhar },
+                        data = edicao.data.takeIf { it != edicao.gasto.data },
+                    ),
                 )
                 estadoAtual.update {
                     it.copy(
@@ -432,8 +489,8 @@ class GastosViewModel internal constructor(
 
     override fun csvEntregue() = estadoAtual.update { it.copy(csv = null) }
 
-    override fun esquecerRecusados() {
-        viewModelScope.launch { fila?.esquecerRecusados() }
+    override fun dispensarRecusado(idDoEnvio: String) {
+        viewModelScope.launch { fila?.dispensar(idDoEnvio) }
     }
 
     /** Some o que a Snackbar mostrou: o aviso, que vem antes, ou o erro. */

@@ -192,12 +192,14 @@ struct ResultadoDaImportacao: Codable, Equatable, Sendable {
     let pulados: Int
 }
 
-/// Corpo de PUT /expenses/{id}. `compartilhado` ausente fica como esta (so quem lancou muda).
+/// Corpo de PUT /expenses/{id}. `compartilhado` ausente fica como esta (so quem lancou muda);
+/// `data` (aaaa-mm-dd) ausente mantem a data.
 struct EdicaoDeGasto: Codable, Sendable {
     let item: String
     let categoria: String
     let valor: Decimal
     var compartilhado: Bool?
+    var data: String?
 }
 
 /// Na resposta todos os campos sao opcionais (docs/api/identity.yaml); no PUT vao moeda,
@@ -260,7 +262,7 @@ struct Receita: Codable, Identifiable, Equatable, Sendable {
 }
 
 /// Corpo de POST /incomes.
-struct NovaReceita: Codable, Sendable {
+struct NovaReceita: Codable, Equatable, Sendable {
     let data: String
     let descricao: String
     let categoria: String
@@ -270,6 +272,17 @@ struct NovaReceita: Codable, Sendable {
     /// So na recorrente em duas parcelas (D-087).
     var segundoDia: Int?
     var segundoValor: Decimal?
+    /// Como no gasto (D-192): o reenvio com o mesmo id devolve a primeira resposta e nao duplica.
+    var idDoEnvio: String?
+
+    /// O mesmo pedido de novo leva o mesmo id; mudou algum campo, e outro envio, com id novo.
+    func comIdDoEnvio(repetindo anterior: NovaReceita?) -> NovaReceita {
+        var semId = anterior
+        semId?.idDoEnvio = nil
+        var pedido = self
+        pedido.idDoEnvio = (semId == self ? anterior?.idDoEnvio : nil) ?? UUID().uuidString.lowercased()
+        return pedido
+    }
 }
 
 /// POST /bills.
@@ -679,6 +692,12 @@ struct ResumoDoMes: Codable, Equatable, Sendable {
     /// So no mes corrente: o ritmo de gasto ate hoje levado ao fim do mes.
     let projecaoDeGastos: Decimal?
     let porCategoria: [PorCategoria]
+    /// Os campos da projecao nova (D-190); ausentes num backend antigo.
+    var gastosFixos: Decimal? = nil
+    /// Mes anterior do dia 1 ao mesmo dia de hoje; so no mes corrente.
+    var gastosAteMesmoDiaAnterior: Decimal? = nil
+    /// Em porcentagem, contra `gastosAteMesmoDiaAnterior`; so no mes corrente.
+    var variacaoAteMesmoDia: Decimal? = nil
 }
 
 /// Resposta de GET /categories: as oito de fabrica mais as criadas.

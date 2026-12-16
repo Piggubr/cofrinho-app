@@ -1,7 +1,7 @@
 # Piggu Android nativo
 
-App Android do Piggu em Kotlin com Jetpack Compose e Material 3. Vai substituir o app
-Capacitor de `frontend/android` como versão 2.0.0 do mesmo app da loja (`br.com.piggu.app`,
+App Android do Piggu em Kotlin com Jetpack Compose e Material 3. Substitui o app
+Capacitor, que saiu do repositório (D-181), como versão 2.0.0 do mesmo app da loja (`br.com.piggu.app`,
 D-057). As regras de trabalho estão em [AGENTS.md](AGENTS.md).
 
 ## Rodar
@@ -66,6 +66,9 @@ plataforma que faltar.
   `piggu://<rota do site>` funcionam; os App Links de `https://piggu.com.br` só cobrem as
   telas nativas.
 - Variante `demo`: a `ApiDaDemo` responde tudo, com qualquer e-mail e senha (a conta da Ana).
+- Prints do Google Play (D-197): `./gradlew installDemoDebug -Ppiggu.prints=true` (sem a faixa
+  da demonstração), entrar no app e rodar `scripts/prints-das-lojas.sh`, que grava 1080 × 1920 em
+  `~/Desktop/prints-das-lojas/android`.
 
 ## Entrada
 
@@ -112,6 +115,7 @@ Play services. Na A8, conferida em 28/10/2026: Google Play Billing Library 9.1.0
   o mapa no app: ative o Maps SDK for Android no Google Cloud, crie uma chave restrita ao pacote
   `br.com.piggu.app` (SHA-1 da chave de assinatura do Play e a de debug) e só a essa API.
 - Push pelo Firebase (D-166): o build lê o `google-services.json` de `PIGGU_GOOGLE_SERVICES` (no CI, o secret `PIGGU_GOOGLE_SERVICES_BASE64`); sem ele, e na demo, o app sai sem push.
+- Anúncios no plano gratuito (D-180 e D-202): banner adaptativo da AdMob (`play-services-ads`), sempre não personalizado (`npa=1`), só no Painel e nos Lançamentos, para conta gratuita, adulta, fora da demo (`deveMostrarAnuncios` em `core:data`). O debug usa os ids de teste do Google ("Test Ad"). O release lê `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (propriedade do Gradle, `-PADMOB_APP_ID=...`, ou variável de ambiente), sempre os dois juntos; sem eles, sai sem banner. No CI, o job do AAB lê as variáveis do repositório `ADMOB_APP_ID` e `ADMOB_BANNER_ID`. A permissão `AD_ID` sai do manifesto.
 - Premium pelo Google Play (D-132): assinaturas `premium_mensal` e `premium_anual` no Play Console,
   cada uma com um plano básico (e, se quiser, uma oferta de teste grátis). A compra leva o id da
   conta Piggu em `obfuscatedAccountId` e vai a `POST /api/billing/google-play/purchases`, que faz o
@@ -124,7 +128,7 @@ compilar com o SDK 37, e o comportamento continua o do targetSdk 36 (D-136).
 
 ## Lançamento (A9)
 
-- **Versão:** 2.0.0, `versionCode` 203 (o 200 foi gasto num envio descartado, o 201 saiu em 31/10 e o 202 em 04/11), acima do 1 do app Capacitor (o único APK já distribuído), como o mesmo app `br.com.piggu.app` das lojas (D-057).
+- **Versão:** 2.0.0, `versionCode` 206, com a develop de 26/11 (D-197 a D-199 e o CPF que entrava ao contrário, #198); o próximo AAB depois dele é o 207 (o 200 foi gasto num envio descartado, o 201 saiu em 31/10, o 202 em 04/11, o 203 em 06/11, o 204 foi gerado em 10/11 e o 205 em 12/11), acima do 1 do app Capacitor (o único APK já distribuído), como o mesmo app `br.com.piggu.app` das lojas (D-057).
 - **Assinatura:** a chave de upload vem de `PIGGU_UPLOAD_KEYSTORE` (caminho do .jks), `PIGGU_UPLOAD_KEYSTORE_SENHA`, `PIGGU_UPLOAD_KEY_ALIAS` e `PIGGU_UPLOAD_KEY_SENHA`. Nunca entra no repositório (`*.jks` e `*.keystore` no .gitignore). No CI, os secrets de mesmo nome (o .jks em base64 em `PIGGU_UPLOAD_KEYSTORE_BASE64`), guardados no ambiente `assinatura-android`, que só libera para a `main` (D-153); sem eles, o AAB sai sem assinatura.
 - **AAB:** o job "AAB de produção" do workflow `android-nativo.yml` só roda à mão ("Run workflow") na `main` e guarda o `app-producao-release.aab` como artefato; os PRs não usam a chave. O envio ao Play Console é manual, com a confirmação do Dudu.
 - **R8 e Baseline Profile:** a release usa R8 e o perfil de `app/src/main/generated/baselineProfiles`, gerado por `./gradlew :app:generateBaselineProfile` com um emulador do Android 13 ou mais novo (entra na demo, abre o Painel e as abas).

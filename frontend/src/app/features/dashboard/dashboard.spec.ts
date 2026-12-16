@@ -189,6 +189,14 @@ describe('Dashboard', () => {
   });
 
   describe('comeco do mes (D-165)', () => {
+    // Os gastos abaixo sao de outubro de 2026: o relogio fica em novembro para o
+    // teste nao depender do dia em que roda.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 10, 15, 12, 0, 0));
+    });
+    afterEach(() => vi.useRealTimers());
+
     const gasto = (id: string, data: string, categoria: string, valor: number) => ({
       id,
       data,

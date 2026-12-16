@@ -258,19 +258,19 @@ public class MinhaContaService {
 
     /**
      * Aceite de uma versao nova dos Termos e do Aviso por quem ja tem conta. So vale a
-     * versao vigente: um front antigo nao colhe aceite sobre um texto que saiu do ar.
+     * versao vigente (ou a anterior, na transicao da D-180): um front antigo nao colhe aceite sobre um texto que saiu do ar.
      */
     @Transactional
     public UserResponse aceitarTermos(UUID contaId, String versao) {
-        if (!Consentimentos.VERSAO_DO_AVISO.equals(versao)) {
-            throw new BusinessException("Os termos mudaram. Recarregue a pagina e leia de novo.",
+        if (!Consentimentos.versaoAceita(versao)) {
+            throw new BusinessException("Os termos mudaram. Recarregue a página e leia de novo.",
                     HttpStatus.UNPROCESSABLE_CONTENT, Consentimentos.CODIGO_AVISO_MUDOU);
         }
         UserAccount conta = conta(contaId);
         conta.aceitarTermos(versao);
         usuarios.save(conta);
         trilha.registrar(conta.getHouseholdId(), conta.getId(), TrilhaDeAuditoria.Acao.EDITOU, "conta",
-                conta.getId(), null, "Termos aceitos (versao " + versao + ")");
+                conta.getId(), null, "Termos aceitos (versão " + versao + ")");
         log.info("Termos aceitos: conta={} versao={}", conta.getId(), versao);
         return UserResponse.de(conta, familia.daConta(conta));
     }
@@ -344,6 +344,6 @@ public class MinhaContaService {
 
     private UserAccount conta(UUID id) {
         return usuarios.findById(id)
-                .orElseThrow(() -> new UnauthorizedException("Conta nao encontrada. Entre novamente."));
+                .orElseThrow(() -> new UnauthorizedException("Conta não encontrada. Entre novamente."));
     }
 }

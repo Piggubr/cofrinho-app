@@ -192,6 +192,9 @@
     "%lld gastos esperando conexão" : {
 
     },
+    "%lld itens, somando %@" : {
+
+    },
     "%lld%%" : {
 
     },
@@ -303,6 +306,9 @@
     "Abrir %@" : {
 
     },
+    "Abrir a App Store" : {
+
+    },
     "Abrir no Mapas" : {
 
     },
@@ -396,6 +402,9 @@
     "Antes de começar, conte como quer ser chamado." : {
 
     },
+    "Anúncio" : {
+
+    },
     "Apaga a conversa deste aparelho" : {
 
     },
@@ -430,6 +439,30 @@
 
     },
     "Apagar só esta" : {
+
+    },
+    "Apagar gasto" : {
+
+    },
+    "Atualize o Piggu" : {
+
+    },
+    "Era uma receita" : {
+
+    },
+    "Esta versão do app não funciona mais. Instale a versão nova na App Store para continuar." : {
+
+    },
+    "Transformar \"%@\" em receita?" : {
+
+    },
+    "Transformar em receita" : {
+
+    },
+    "O gasto sai da lista e entra nas receitas com a mesma data e o mesmo valor." : {
+
+    },
+    "\"%@\" agora está nas receitas." : {
 
     },
     "Aparência" : {
@@ -559,6 +592,9 @@
 
     },
     "Busque um filme e guarde para a próxima noite de sofá." : {
+
+    },
+    "Cada item vira um gasto. Sem categoria, o Piggu escolhe pela descrição de cada um." : {
 
     },
     "CPF" : {
@@ -1548,6 +1584,9 @@
     "Lançar um gasto" : {
 
     },
+    "Lançar um valor só" : {
+
+    },
     "Lançar uma receita" : {
 
     },
@@ -2505,6 +2544,9 @@
     "Senha trocada. Os outros aparelhos vão pedir para entrar de novo." : {
 
     },
+    "Separar os itens" : {
+
+    },
     "Seu documento" : {
 
     },
@@ -2631,6 +2673,9 @@
     "Toque para marcar ou desmarcar" : {
 
     },
+    "Total" : {
+
+    },
     "Total %@%@" : {
 
     },
@@ -2670,10 +2715,10 @@
     "Usar esta" : {
 
     },
-    "Usar este valor" : {
+    "Usar foto do Google" : {
 
     },
-    "Usar foto do Google" : {
+    "Usar o total" : {
 
     },
     "Use letras e números na senha." : {
@@ -2698,6 +2743,9 @@
 
     },
     "Valor da 2ª parcela" : {
+
+    },
+    "Valor de %@" : {
 
     },
     "Valor do evento" : {

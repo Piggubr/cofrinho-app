@@ -94,11 +94,11 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-050](#d-050-só-o-login-conhece-os-tokens-uma-renovação-por-vez) | Só o login conhece os tokens; uma renovação por vez | Valendo |
 | [D-051](#d-051-textos-em-português-do-brasil-prontos-para-tradução) | Textos em português do Brasil, prontos para tradução | Valendo |
 | [D-052](#d-052-lista-de-compras-risca-antes-da-resposta) | Lista de compras risca antes da resposta | Valendo |
-| [D-053](#d-053-apps-em-capacitor-abrindo-o-site-no-ar) | Apps em Capacitor abrindo o site no ar | Valendo |
-| [D-054](#d-054-barra-de-abas-nativa-com-liquid-glass-no-capacitor) | Barra de abas nativa com Liquid Glass no Capacitor | Valendo |
+| [D-053](#d-053-apps-em-capacitor-abrindo-o-site-no-ar) | Apps em Capacitor abrindo o site no ar | Substituída por D-181 |
+| [D-054](#d-054-barra-de-abas-nativa-com-liquid-glass-no-capacitor) | Barra de abas nativa com Liquid Glass no Capacitor | Substituída por D-181 |
 | [D-055](#d-055-ios-reescrito-em-swiftui) | iOS reescrito em SwiftUI | Valendo |
 | [D-056](#d-056-android-reescrito-em-kotlin-com-material-3) | Android reescrito em Kotlin, com Material 3 | Valendo |
-| [D-057](#d-057-nativo-entra-como-versão-200-no-mesmo-app-das-lojas) | Nativo entra como versão 2.0.0 no mesmo app das lojas | Valendo |
+| [D-057](#d-057-nativo-entra-como-versão-200-no-mesmo-app-das-lojas) | Nativo entra como versão 2.0.0 no mesmo app das lojas | Substituída em parte por D-181 |
 | [D-058](#d-058-tokens-no-app-nativo) | Tokens no app nativo | Valendo |
 | [D-059](#d-059-a-api-só-acrescenta-campos) | A API só acrescenta campos | Valendo |
 | [D-060](#d-060-features-novas-no-site-durante-a-migração) | Features novas no site durante a migração | Em aberto |
@@ -184,6 +184,18 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-177](#d-177-a-mesma-linha-de-extrato-vale-uma-vez-por-cartão) | A mesma linha de extrato vale uma vez por cartão | Valendo |
 | [D-178](#d-178-data-do-ofx-com-fuso-vira-o-dia-de-brasília-sem-fuso-fica-o-dia-escrito) | Data do OFX com fuso vira o dia de Brasília; sem fuso fica o dia escrito | Valendo |
 | [D-179](#d-179-todos-os-serviços-com-healthcheck-e-o-deploy-atualiza-o-banking-com-o-open-finance-ligado) | Todos os serviços com healthcheck, e o deploy atualiza o banking com o Open Finance ligado | Valendo |
+| [D-180](#d-180-anúncios-não-personalizados-no-plano-gratuito-dos-apps-com-transição-de-60-dias-na-versão-do-aviso) | Anúncios não personalizados no plano gratuito dos apps, com transição de 60 dias na versão do aviso | Valendo |
+| [D-181](#d-181-o-app-capacitor-sai-do-repositório-o-site-mantém-a-ponte-para-quem-ainda-tem-ele-instalado) | O app Capacitor sai do repositório; o site mantém a ponte para quem ainda tem ele instalado | Valendo |
+| [D-182](#d-182-rotas-de-admin-pedem-o-código-do-app-autenticador) | Rotas de ADMIN pedem o código do app autenticador | Valendo |
+| [D-183](#d-183-a-tertiary-do-chiclete-no-android-sai-da-paleta-rosa) | A tertiary do Chiclete no Android sai da paleta rosa | Valendo |
+| [D-189](#d-189-valor-a-partir-de-r-001-e-data-entre-2000-e-hoje--2-anos) | Valor a partir de R$ 0,01 e data entre 2000 e hoje + 2 anos | Valendo |
+| [D-190](#d-190-projeção-do-mês-com-os-fixos-uma-vez-e-comparação-até-o-mesmo-dia) | Projeção do mês com os fixos uma vez e comparação até o mesmo dia | Valendo |
+| [D-191](#d-191-gateway-responde-503-ou-504-com-servico_indisponivel-com-prazo-por-rota-e-o-status-do-banking-desligado-sai-dele) | Gateway responde 503 ou 504 com SERVICO_INDISPONIVEL, com prazo por rota, e o status do banking desligado sai dele | Valendo |
+| [D-192](#d-192-receita-com-iddoenvio-mês-validado-dividir-só-com-a-família-fotos-com-dono-certo-e-mensagens-com-acento) | Receita com idDoEnvio, mês validado, dividir só com a família, fotos com dono certo e mensagens com acento | Valendo |
+| [D-200](#d-200-leitor-de-nota-do-ios-remonta-as-linhas-e-separa-os-itens) | Leitor de nota do iOS remonta as linhas e separa os itens | Valendo |
+| [D-201](#d-201-gateway-recusa-com-426-o-app-abaixo-da-versão-mínima-e-o-ios-mostra-a-tela-de-atualizar) | Gateway recusa com 426 o app abaixo da versão mínima, e o iOS mostra a tela de atualizar | Valendo |
+| [D-202](#d-202-banner-do-plano-gratuito-no-android-release-sem-ids-da-admob-sai-sem-banner) | Banner do plano gratuito no Android; release sem ids da AdMob sai sem banner | Valendo |
+| [D-203](#d-203-banner-do-plano-gratuito-no-ios-release-sem-id-do-banner-sai-sem-banner) | Banner do plano gratuito no iOS; Release sem id do banner sai sem banner | Valendo |
 
 ---
 
@@ -849,21 +861,21 @@ no fim, em vez de ganhar um motivo inventado.
 
 ## D-053: Apps em Capacitor abrindo o site no ar
 - Data: 17/10/2026 ([PR #39](https://github.com/Piggubr/cofrinho-app/pull/39))
-- Situação: Valendo (o iOS sai conforme D-057)
+- Situação: Substituída por D-181
 - Contexto: ter app nas lojas sem manter outro código.
 - Decisão: o app de produção (Capacitor 8, `appId br.com.piggu.app`) abre `https://piggu.com.br` dentro do WebView (`server.url`) e acompanha cada deploy sem binário novo. A demo empacota o site com dados de exemplo.
 - Alternativas: empacotar o site dentro do app, o que pediria um binário novo a cada mudança.
 - Consequências: o que só o navegador do sistema faz (login do Google) precisa de caminho próprio (D-027).
-- Onde ver: `frontend/capacitor.config.ts`, [app iOS de demonstração](app-ios-demo.md)
+- Onde ver: o histórico do Git antes de D-181 (`frontend/capacitor.config.ts`, `docs/app-ios-demo.md`)
 
 ## D-054: Barra de abas nativa com Liquid Glass no Capacitor
 - Data: 10/10/2026 ([PR #5](https://github.com/Piggubr/cofrinho-app/pull/5))
-- Situação: Valendo (até o app SwiftUI, D-055)
+- Situação: Substituída por D-181
 - Contexto: o Liquid Glass do iOS 26 não existe em HTML.
 - Decisão: no iOS, a barra de baixo é um `UITabBar` nativo (plugin `AbasNativasPlugin`), e o resto continua sendo o Angular no WebView. No iOS 26 ela ganha o Liquid Glass sozinha.
 - Alternativas: só o vidro em CSS, que continua no navegador.
 - Consequências: o Swift foi escrito sem Xcode; altura e espaçamento precisam ser conferidos no aparelho.
-- Onde ver: [LIQUID-GLASS-NATIVO.md](../frontend/ios/LIQUID-GLASS-NATIVO.md)
+- Onde ver: o histórico do Git antes de D-181 (`frontend/ios/LIQUID-GLASS-NATIVO.md`)
 
 ## D-055: iOS reescrito em SwiftUI
 - Data: 25/10/2026
@@ -885,7 +897,7 @@ no fim, em vez de ganhar um motivo inventado.
 
 ## D-057: Nativo entra como versão 2.0.0 no mesmo app das lojas
 - Data: 25/10/2026
-- Situação: Valendo
+- Situação: Substituída em parte por D-181 (o Capacitor saiu antes do prazo)
 - Contexto: quem já instalou o app não deveria ter que baixar outro.
 - Decisão: o nativo é a versão 2.0.0 do mesmo app, com o mesmo Bundle ID `br.com.piggu.app`. O Capacitor sai do iOS um mês depois de o 2.0.0 estar na loja sem problemas. O Capacitor do Android fica até o Kotlin ficar pronto.
 - Alternativas: um app novo nas lojas.
@@ -1015,7 +1027,7 @@ no fim, em vez de ganhar um motivo inventado.
 - Contexto: etapa 8 do plano iOS. No site o Premium é vendido pela Stripe; no app, assinatura digital tem que ser pela compra da Apple. O backend já recebia compras das lojas pelo RevenueCat (`/api/billing/stores/{loja}/purchases`), que nunca chegou a ser configurado. No Brasil, desde 18/06/2026 (iOS 26.5), a Apple deixa pôr um link para pagar fora do app, mas com o entitlement de compra externa, a folha de aviso, a compra da Apple sempre ao lado e comissão de 15% (10% depois do primeiro ano da assinatura) sobre o que for vendido até 7 dias depois do toque.
 - Decisão: o app usa o StoreKit 2 (`SubscriptionStoreView`) com dois produtos individuais, `br.com.piggu.premium.mensal` e `br.com.piggu.premium.anual`, no grupo "Piggu Premium". A compra leva o id da conta Piggu como `appAccountToken`, e o app manda a transação assinada a `POST /api/billing/app-store/transactions` antes de finalizá-la. As App Store Server Notifications V2 chegam em `POST /api/billing/webhooks/app-store`. Os dois conferem o JWS com a `app-store-server-library` oficial (5.2.0, sem o cliente HTTP) contra a Apple Root CA - G3 e gravam no mesmo plano da casa que a Stripe atualiza, com origem `APP_STORE`. A compra só vale para a conta do `appAccountToken` (409 `OUTRA_CONTA`). Premium vigente de outra origem (o site) não é trocado nem derrubado por aviso da Apple. O sandbox é aceito também em produção, porque a revisão da Apple compra no sandbox; o ambiente do Xcode, só fora da produção. Quem já é Premium, pelo site ou por outra pessoa da casa, vê o plano e não vê a loja. Os links do app para `/plano` no site viraram a tela nativa. O app não oferece o Stripe por enquanto.
 - Alternativas: o RevenueCat (mais um operador de dados e uma conta paga para o que a biblioteca da Apple faz); conferir só no aparelho (qualquer um forjaria o Premium no backend); oferecer o Stripe no iPhone pelo link externo do Brasil (dá para fazer, mas exige o entitlement, a compra da Apple igualmente visível, relatório mensal pela External Purchase Server API e comissão de 15%, então o ganho sobre os 26% da compra da Apple é pequeno perto do trabalho; fica para depois).
-- Consequências: no App Store Connect falta criar o grupo, os produtos e os preços, e apontar as notificações V2 para a URL acima (produção e sandbox). O servidor precisa de `APP_STORE_APP_APPLE_ID` para aceitar compras de produção. Casal e família continuam só no site. O RevenueCat segue para o Android.
+- Consequências (Casal e Família entraram no iPhone pela D-198): no App Store Connect falta criar o grupo, os produtos e os preços, e apontar as notificações V2 para a URL acima (produção e sandbox). O servidor precisa de `APP_STORE_APP_APPLE_ID` para aceitar compras de produção. Casal e família continuam só no site. O RevenueCat segue para o Android.
 - Onde ver: `backend/piggu-identity/src/main/java/com/piggu/identity/billing/AppStoreLoja.java`, `ios-nativo/Piggu/Core/Loja/LojaDaApple.swift`, `ios-nativo/Piggu/Telas/Conta/PremiumView.swift`, `ios-nativo/PigguTests/Piggu.storekit`
 
 ## D-136: Android nativo compila com o SDK 37 e mira o 36
@@ -1878,3 +1890,299 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: publicar a imagem do banking no CI, que custa um build a mais em todo merge enquanto o Open Finance está desligado.
 - Consequências: com o Open Finance ligado, cada deploy leva o tempo de compilar o banking no servidor. Se o CI passar a publicar a imagem dele, ela entra em `SERVICOS_DO_APP` e o build no servidor sai.
 - Onde ver: `backend/docker-compose.yml`, `deploy/atualizar.sh` (`publicar`, `esperar_saude`)
+
+## D-180: Anúncios não personalizados no plano gratuito dos apps, com transição de 60 dias na versão do aviso
+- Data: 08/11/2026
+- Situação: Valendo (textos e transição); os anúncios entram nos PRs do Android e do iOS
+- Decidido por: Dudu (anúncios no plano gratuito, só nos apps, sem anúncio para menores, Europa fora dos planos, e a transição na versão do aviso)
+- Registrado por: Claude
+- Contexto: o Dudu quer anúncios no plano gratuito. O aviso de privacidade dizia "não mostramos anúncios", e mudar o texto exige subir a versão do aviso. O backend só aceitava a versão vigente, então cada app instalado (que leva a versão no código) deixaria de criar conta, aceitar os termos e autorizar a IA ou o banco até a pessoa atualizar.
+- Decisão: só os apps nativos mostram anúncio, só no plano gratuito, só um banner adaptativo do Google AdMob nas abas Painel e Lançamentos, sempre não personalizado (`npa=1`), com classificação máxima PG, sem pedido de rastreamento no iOS e sem a permissão `AD_ID` no Android. Nenhum dado do Piggu vai para o SDK. Premium, ADMIN, a demonstração e quem tem menos de 18 anos (ou ainda não informou o nascimento) não veem anúncio; a idade sai do `nascimento` que o app já recebe, no fuso de Brasília. O site continua sem anúncios. Bloqueamos na AdMob empréstimos e crédito, apostas, criptomoedas, "dinheiro rápido", namoro e conteúdo sensível. O aviso e os termos passam à versão `2026-11-08`, e "Sem anúncios nos apps" entra na lista do Premium (`PlanoResponse`). A versão anterior (`2026-10-16`) continua aceita até 07/01/2027 no cadastro, no aceite dos termos e nos consentimentos (`Consentimentos.versaoAceita`), e o consentimento dado nela segue valendo nesse prazo. O plano das etapas está em `docs/superpowers/plans/2026-11-08-anuncios-plano-gratuito.md`.
+- Alternativas: anúncio personalizado com o pedido de rastreamento da Apple, que rende mais mas pede consentimento e monta perfil a partir de um app de finanças; AdSense no site, que obrigaria a abrir a CSP e a ter cookies de terceiros; anúncio de tela cheia; subir a versão sem transição, que quebraria os apps instalados.
+- Consequências: quem usa o site ou um app novo aceita os termos de novo. Na transição, quem usa um app antigo e um novo ao mesmo tempo pode ver o aceite nos dois, alternando entre as versões, até atualizar o antigo. Na próxima mudança do aviso, a vigente vira a `VERSAO_ANTERIOR` e a data limite é refeita. Sem o formulário de consentimento do Google (UMP): a distribuição é só no Brasil; publicar no Espaço Econômico Europeu ou no Reino Unido pede o UMP antes. Menores ficam sem anúncio pelo ECA Digital (Lei 15.211/2025) e pelas regras do Google para público infantil; a classificação PG fica como segunda proteção. Brasileiro usando o app na Europa: a AdMob reconhece pela localização e, sem o UMP, entrega anúncio limitado ou nenhum; o banner some (altura zero) e não há outro efeito.
+- Onde ver: `backend/piggu-common/.../dados/Consentimentos.java`, `frontend/src/app/features/legal/privacidade.html` e `termos.html`, `backend/piggu-identity/.../api/dto/PlanoResponse.java`
+
+## D-181: O app Capacitor sai do repositório; o site mantém a ponte para quem ainda tem ele instalado
+- Data: 08/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 08/11/2026 ("limpa as pastas do app antigo, já que não usamos mais ele")
+- Registrado por: Claude
+- Contexto: o iOS e o Android nativos (2.0.0) substituem o app Capacitor (D-057), que previa apagar o iOS um mês depois de o 2.0.0 estar na loja. O Dudu pediu para limpar antes.
+- Decisão: saem `frontend/ios`, `frontend/android`, `frontend/capacitor.config.ts`, a arte de origem do Capacitor (`frontend/resources/icon-only.png` e `splash.png`), os workflows `ios-demo.yml`, `ios-producao.yml` e `android-demo.yml`, `docs/app-ios-demo.md` e os pacotes `@capacitor/android`, `@capacitor/ios` e `@capacitor/cli`. O `gerar-icones.mjs` passa a gerar só os ícones do site. Ficam `@capacitor/core`, `@capacitor/push-notifications` e o `core/nativo` do site: o app instalado abre o piggu.com.br no WebView (D-053), e sem essa ponte quem ainda não atualizou perde o push, as abas nativas e o ícone.
+- Alternativas: esperar o prazo da D-057; apagar também a ponte do site, o que quebraria o app instalado de quem não atualizou.
+- Consequências: não dá mais para gerar um binário novo do app Capacitor sem voltar a pasta do histórico do Git. A ponte do site sai quando o 2.0.0 estiver nas duas lojas e o painel de plataformas não mostrar mais acesso pelo app Capacitor.
+- Onde ver: `frontend/src/app/core/nativo/`, `frontend/package.json`
+
+## D-182: Rotas de ADMIN pedem o código do app autenticador
+- Data: 08/11/2026
+- Situação: Valendo
+- Decidido por: Claude, dentro da autonomia que recebeu: o Dudu pediu em 08/11/2026 para fechar os itens da conferência de segurança e LGPD, entre eles "ADMIN sem MFA".
+- Registrado por: Claude
+- Contexto: o ADMIN entra só com senha, Google ou Apple. As duas rotas que só ele usa (`GET /api/users` e `PATCH /api/users/{id}`) devolvem o e-mail de todas as contas e desativam qualquer uma. Nenhum app nem o site chamam essas rotas; o operador usa pelo terminal.
+- Decisão: cada chamada a `/api/users` leva no cabeçalho `X-Codigo-Admin` o código de 6 dígitos (TOTP, RFC 6238, SHA-1, 30 s) do segredo base32 em `PIGGU_ADMIN_TOTP`. Vale o passo anterior e o seguinte, o mesmo passo não vale duas vezes, e 5 erros seguidos bloqueiam por 15 minutos. Sem o segredo, as rotas recusam sempre. Código errado ou ausente dá 403 com `codigo: CODIGO_DO_ADMIN`. O resto do que o ADMIN faz (as rotas de titular da própria família) não muda.
+- Alternativas: verificação em duas etapas no login do ADMIN, com cadastro do autenticador e uma etapa nova no site, no iOS e no Android, para proteger as mesmas duas rotas; um segredo por conta no banco, que só faz diferença com mais de um operador.
+- Consequências: o segredo é um só para todos os ADMIN; com mais de um operador, vira um por conta. Se um dia o site ganhar uma tela de administração, o `X-Codigo-Admin` entra no `allowedHeaders` do CORS do gateway.
+- Onde ver: `backend/piggu-identity/.../domain/CodigoDoAdmin.java`, `UserController.java`
+
+## D-183: A tertiary do Chiclete no Android sai da paleta rosa
+- Data: 08/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 08/11/2026
+- Registrado por: Claude
+- Contexto: o esquema Vibrant (D-102) gira o tom da cor terciária, e no Chiclete ela saía um terracota (`#8B4E3A`) que não existe no site. Ela aparece nas estrelas das avaliações e nos avisos em `tertiaryContainer`.
+- Decisão: no Chiclete, a paleta terciária sai do `--destaque-3` do site (`#a1005a`): `tertiary` `#B31A67` no claro e `#FFB0CA` no escuro. As outras 12 cores continuam com a terciária do Vibrant.
+- Alternativas: usar o mesmo croma do Vibrant com o tom rosa, que deixava um rosa acinzentado.
+- Consequências: no Chiclete, as estrelas e os avisos terciários ficam rosa-escuro, perto da cor principal.
+- Onde ver: `android-nativo/core/designsystem/gerar-cores.mjs` (`terciaria`), `Cores.kt`
+
+## D-185: A edição do gasto muda também a data
+- Data: 10/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 10/11/2026 ("no editar não tem como editar a data")
+- Registrado por: Claude
+- Contexto: o `PUT /api/expenses/{id}` só mudava item, categoria, valor e o compartilhado. Gasto lançado no dia errado precisava ser apagado e lançado de novo.
+- Decisão: o `UpdateExpenseRequest` ganha `data` (aaaa-mm-dd), opcional: nula mantém a data. O iOS e o Android mostram a data na edição e só mandam o campo quando ela mudou. Na parcela, muda só aquela parcela.
+- Alternativas: mudar a data de todas as parcelas juntas, que mexe em meses que a pessoa não está vendo.
+- Consequências: o gasto pode trocar de mês; a tela recarrega e ele some do mês aberto. O site ainda não mostra a data na edição.
+- Onde ver: `backend/piggu-finance/.../domain/ExpenseService.java` (`atualizar`), `ios-nativo/Piggu/Telas/Gastos/EditarGastoView.swift`, `android-nativo/feature/gastos/.../lista/Partes.kt` (`EditarGasto`)
+
+## D-186: Fundo preto opcional no modo escuro
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 11/11/2026 ("achei excelente, pode seguir com isso")
+- Registrado por: Claude
+- Contexto: no escuro, o fundo das telas é um cinza bem escuro puxado para a cor do tema (`#14060D` no Chiclete). Parte das pessoas prefere o preto puro, que economiza bateria em telas OLED e é o fundo escuro do próprio iOS.
+- Decisão: Perfil > Aparência ganha "Fundo preto no modo escuro", desligado por padrão e guardado no aparelho (`piggu_fundo_preto`). Ligado, só o fundo das telas vira `#000` no escuro (no Android, também o `surface`). Cartões, campos, bordas e barras ficam como estão, com a cor do tema, porque já sobressaem no preto. Nenhuma cor perde contraste num fundo mais escuro, então o `ContrasteTest` e os ajustes da D-134 continuam valendo. No site, a barra do navegador também fica preta.
+- Alternativas: trocar o fundo escuro de todos para preto (perde o tom do tema e pode deixar um rastro ao rolar em OLED); preto com os cartões um degrau mais claros (não precisou).
+- Consequências: com o modo Claro a opção fica desligada. Os widgets do iOS e do Android também ficam pretos no escuro (no Android, pelo `secondaryContainer`, de onde o Glance tira o fundo do widget); mudam quando o app grava o resumo de novo, o que a chave já pede.
+- Onde ver: `ios-nativo/Compartilhado/Tema.swift` (`comFundoPreto`), `frontend/src/app/core/ui/tema.ts` e o fim do `frontend/src/styles.scss`, `android-nativo/core/designsystem/.../Tema.kt` (`PigguTheme`)
+
+## D-187: A primeira senha de conta do Google ou da Apple só pelo e-mail, e a sessão do iOS no Keychain
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 11/11/2026 (aprovou as correções F2 e F7 do scan de segurança de 10/11 e pediu para ligar o Keychain no iOS)
+- Registrado por: Claude
+- Contexto: em `POST /api/auth/senha`, a conta sem senha (só Google ou Apple) criava a primeira só com o token de acesso. Um token vazado virava uma entrada permanente por e-mail e senha. No iOS, com o Keychain desligado, o refresh de 30 dias ficava no cookie, em `Library/Cookies`, que vai para o backup do aparelho.
+- Decisão: conta sem senha recebe o link de "Esqueci minha senha" no e-mail e a resposta 403 com `codigo: CRIAR_SENHA_PELO_EMAIL`; trocar a senha que já existe não muda. No iOS, `PIGGU_REFRESH_NO_CORPO = YES` em Debug e Release (D-072), e a pasta `Library/Cookies` fica marcada fora do backup.
+- Alternativas: pedir a senha do Google ou da Apple de novo (reautenticação) antes de criar a senha, o que exige uma etapa nova nos três apps; só tirar o cookie do backup, deixando o refresh fora do Keychain.
+- Consequências: criar a primeira senha passa a exigir o e-mail, e usar o link derruba todas as sessões. No iOS, quem já estava logado entra de novo uma vez, e um backup restaurado não leva a sessão.
+- Onde ver: `backend/piggu-identity/.../domain/AuthService.java` (`definirSenha`), `ios-nativo/Piggu/Core/API/ClienteDaAPI.swift` (`TransporteURLSession`), `ios-nativo/Piggu.xcodeproj/project.pbxproj`
+
+## D-188: O aparelho de push fica preso à sessão de login
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: Dudu, em 11/11/2026 (escolheu ligar o aparelho à sessão e deixar os aparelhos de antes se ligarem sozinhos)
+- Registrado por: Claude
+- Contexto: o scan de segurança de 10/11 (F5) achou que o aparelho de push não tinha ligação com a sessão de login. Quando o `DELETE /api/auth/me/devices` falhava ao sair, o app esquecia o token e o aparelho seguia recebendo os avisos da conta. Sessões derrubadas pelo servidor (troca ou redefinição de senha, sessões revogadas) também não tiravam o aparelho.
+- Decisão: `push_devices.session_id` aponta para `refresh_sessions` com `ON DELETE CASCADE`: apagar a sessão apaga o aparelho. O access token leva o id da sessão em `sid`, e `POST /api/auth/me/devices` prende o aparelho a ela; uma sessão que já saiu não cadastra nada. A renovação passa a trocar o refresh na mesma linha (`rotacionar`), sem criar sessão nova, para o id não mudar a cada 5 minutos. Os aparelhos de antes ficam sem sessão e continuam recebendo; os apps cadastram de novo ao abrir, e os que seguirem sem sessão por 30 dias (`seen_at`) saem na retenção diária.
+- Alternativas: o app guardar o token e tentar apagar de novo quando o `DELETE` falha, que não cobre as sessões derrubadas pelo servidor; apagar todos os aparelhos de uma vez na migração, que deixa todo mundo sem push até abrir o app.
+- Consequências: nenhum app muda, e a API não perde nem renomeia campo. A sessão guarda a data do login, não a da última renovação; o `criadaEm` da exportação passa a mostrar quando a pessoa entrou. De duas renovações simultâneas com o mesmo refresh, só uma passa, como antes.
+- Onde ver: `backend/piggu-identity/src/main/resources/db/migration/V42__push_preso_a_sessao.sql`, `.../avisos/Aparelhos.java` (`registrar`, `esquecerSoltos`), `.../domain/AuthService.java` (`renovar`), `.../domain/TokenService.java` (`CLAIM_SESSAO`)
+
+## D-189: Valor a partir de R$ 0,01 e data entre 2000 e hoje + 2 anos
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (mínimo, tetos e faixa de datas); o assistente, dentro da autonomia recebida, no detalhe da importação
+- Registrado por: Claude
+- Contexto: a auditoria (BUG-008, BUG-023, C-5) achou o gasto de R$ 0,00 aceito pela API e pelos três apps, enquanto o depósito e a receita exigiam mais que zero; a edição do gasto e a receita sem teto nos apps; e 01/01/1900 e 31/12/2099 aceitos sem aviso em gasto e receita. As mensagens vinham cruas e sem acento ("O valor e alto demais.").
+- Decisão: todo campo de valor vai de R$ 0,01 até o teto: 1.000.000,00 no gasto (lançar, editar, item de recibo e de nota, linha de importação, conta fixa), no orçamento, na meta do mês, no limite e no valor do evento da nota; 10.000.000,00 na receita, no valor a receber e no depósito. Os textos são "Digite um valor a partir de R$ 0,01." e "O valor máximo é R$ 1.000.000,00." (ou R$ 10.000.000,00), iguais nos apps. Gasto (lançar e editar), receita, valor a receber e depósito só aceitam data de 01/01/2000 até hoje em Brasília mais 2 anos, com "Confira a data: use uma data entre 2000 e <ano>." no campo `data`. Na importação de extrato, a linha de valor zero sai da prévia e da gravação em vez de derrubar o arquivo.
+- Alternativas: aceitar zero só no item de nota, que deixava duas regras para o mesmo campo; recusar o extrato inteiro com uma linha zero, que trava a importação por causa de um estorno.
+- Consequências: o app que mandar 0 recebe 400 `VALIDACAO`; os apps conferem o mesmo mínimo e teto antes de enviar e pedem confirmação para data futura ou com mais de um ano. O teto da data anda com o calendário. As constantes ficam num lugar só (`Valores`).
+- Onde ver: `backend/piggu-common/.../web/Valores.java`, `DataDeLancamento.java`, os DTOs do finance e do lifestyle, `ExpenseService.previa` e `importar`
+
+## D-190: Projeção do mês com os fixos uma vez e comparação até o mesmo dia
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026
+- Registrado por: Claude
+- Contexto: a projeção levava tudo pelo ritmo (gasto até hoje ÷ dia × dias do mês). No dia 11, o aluguel lançado no dia 5 entrava quase três vezes e a projeção passava muito do limite (C-2). A variação comparava o mês pela metade com o mês anterior inteiro.
+- Decisão: no mês corrente, `projecaoDeGastos` = gastos do tipo `Fixo` do mês, uma vez, + variáveis até hoje ÷ dia de hoje × dias do mês + variáveis já lançados para depois de hoje, uma vez (a projeção nunca fica abaixo do que já foi lançado). O `ResumoDoMes` ganha `gastosFixos` (todo mês), `gastosAteMesmoDiaAnterior` (mês anterior do dia 1 ao mesmo dia de hoje, limitado ao último dia dele) e `variacaoAteMesmoDia` (% contra esse valor; nula se ele for zero). Os dois últimos e a projeção são nulos fora do mês corrente.
+- Alternativas: projetar só pelas contas fixas cadastradas, que deixa de fora o gasto marcado Fixo à mão.
+- Consequências: só acrescenta campos (D-059). Os apps usam `variacaoAteMesmoDia` no mês corrente ("contra o mesmo dia de <mês anterior>") e `variacao` nos meses fechados; sem os campos (backend antigo), seguem como antes. Quatro somas a mais no mês corrente.
+- Onde ver: `backend/piggu-finance/.../domain/RelatorioService.java` (`resumo`, `projetar`, `mesmoDia`), `ExpenseRepository.somarFixosNoPeriodo`
+
+## D-191: Gateway responde 503 ou 504 com SERVICO_INDISPONIVEL, com prazo por rota, e o status do banking desligado sai dele
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (503, 504 e o banking desligado); o assistente, dentro da autonomia recebida, nos prazos
+- Registrado por: Claude
+- Contexto: serviço fora do ar virava 500 fora do `ApiError` (BUG-005), e o Painel gerava um 500 a cada abertura porque o banking não sobe com o Open Finance desligado. Sem prazo, um serviço travado deixava a chamada pendurada por mais de 50 s (BUG-006).
+- Decisão: conexão recusada, nome que não resolve ou conexão fechada no meio viram 503; tempo esgotado vira 504; os dois com o corpo `ApiError` e o código `SERVICO_INDISPONIVEL` ("Essa parte do Piggu está fora do ar agora. Tente de novo em instantes."). A conexão tem 2 s e a resposta 20 s, acima dos 15 s que o lifestyle espera pelo TMDB e pelo catálogo. Prazo maior só onde é lento de verdade: 90 s no assistente, na leitura de recibo e na importação de extrato (Gemini até 45 s e OCR até 20 s); 120 s em exportar e apagar a conta (o identity chama cada serviço em sequência, até 30 s cada); 40 s no banking (Pluggy até 30 s). Com `PIGGU_OPEN_FINANCE=false`, o gateway responde `GET /api/banking/status` com `200 {"habilitado": false}` sem chamar o banking; o Compose passa a mesma variável ao gateway.
+- Alternativas: os apps pararem de chamar o status com o Open Finance desligado, que precisa de uma versão nova de cada app e não ajuda quem não atualizar; um prazo só, grande, que volta a deixar a tela pendurada.
+- Consequências: as rotas lentas são rotas próprias no gateway (`finance-lento`, `identity-lento`), que aparecem separadas nas métricas por rota. O 504 não desfaz o que o serviço já gravou: o app tenta de novo com o mesmo `idDoEnvio`. Religar o Open Finance pede `PIGGU_OPEN_FINANCE=true` também no gateway (já vem do `.env`).
+- Onde ver: `backend/piggu-gateway/.../ServicoForaDoAr.java`, `BankingDesligadoGlobalFilter.java`, `application.yml` (`httpclient`, rotas), `ServicoForaDoArTest`
+
+## D-192: Receita com idDoEnvio, mês validado, dividir só com a família, fotos com dono certo e mensagens com acento
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (receita sem duplicar e corrigir os achados); o assistente, dentro da autonomia recebida, nos detalhes técnicos
+- Registrado por: Claude
+- Contexto: a auditoria achou a receita sem proteção contra reenvio (BUG-011), `2026-13` aceito como mês e meta do mês sem mês virando 409 (BUG-007), `dividirCom` aceitando ids de outra família (BUG-022), o volume de fotos nascendo com dono root (BUG-001), o script de init sem permissão de execução (BUG-030), o `--premium` dos dados de exemplo sem assinante (BUG-031) e 112 mensagens sem acento (BUG-009). Também o token de conta excluída aceito por até 5 min (BUG-021).
+- Decisão:
+  - `POST /api/incomes` aceita `idDoEnvio`, com a mesma regra do gasto (D-073), na tabela `income_submissions`.
+  - Mês é `AAAA-MM` com o mês de 01 a 12 (`Meses.FORMATO`), no corpo e na URL; a meta do mês e a foto do feed exigem o mês.
+  - A lista de membros mora no identity. O finance guarda quem já viu: cada chamada com token grava a pessoa na família do token (`household_people`, que nasce com quem já tem dado na família). Quando o `dividirCom` traz alguém que não está lá (o parceiro que acabou de entrar e nunca abriu o app), o finance faz uma chamada só ao identity, `GET /api/family` com o token de quem divide (prazo de 2 s para conectar e 5 s para responder), grava quem vier e segue. Quem nem o identity confirma: 400 "Só dá para dividir com pessoas da sua família.". Identity fora do ar: 503 `SERVICO_INDISPONIVEL`, sem gravar a divisão. O caminho comum segue sem chamada entre serviços (D-003).
+  - O Dockerfile cria `/dados/fotos` com dono `piggu` antes do `USER piggu`, e os `.sh` do Git têm o bit de execução.
+  - O `dados-de-exemplo.sh --premium` grava a conta como assinante do plano individual, e o `GET /api/family` usa a regra do `planoPara`: a casa só é PREMIUM se a assinatura cobre alguém.
+  - Toda mensagem que chega ao usuário vem acentuada, e o `scripts/conferir-acentos.sh` (agora em Python, que também roda no Mac) falha se uma string Java do backend voltar a ter palavra comum sem acento.
+  - Risco aceito (BUG-021): o access token de uma conta excluída continua aceito nos serviços de domínio até vencer, no máximo 5 min. Os serviços validam o token sozinhos pelo JWKS, sem chamar o identity (D-003), e o refresh da conta já não renova. Uma lista de tokens revogados exigiria uma chamada ou um cache compartilhado em toda requisição, para fechar uma janela de 5 min em que a pessoa que pediu a exclusão continua com o próprio token.
+- Alternativas: pedir os membros ao identity a cada `dividirCom`, que põe uma chamada entre serviços em toda divisão; só a tabela local, que barrava o parceiro recém-entrado que ainda não abriu o app (o app oferece a pessoa, pela lista do `/api/family`, e o finance recusava); recusar só ids que não aparecem em nenhum gasto, com o mesmo problema.
+- Consequências: o finance passa a chamar o identity, mas só quando falta alguém na tabela, uma vez por pessoa (depois ela consta). Com o identity fora, dividir com quem ainda não consta dá 503; com quem já consta, segue. Quem sai da família leva a linha junto (dado pessoal). Volume de fotos que já nasceu com dono root (servidor antigo) não muda com a imagem nova: conferir com `docker exec <media> ls -ld /dados/fotos` e, se for root, `chown` uma vez. Testes que comparam texto passaram a usar a mensagem acentuada.
+- Onde ver: `backend/piggu-finance/.../domain/IncomeService.umaVezSo`, `PessoasDaFamilia.java`, `integration/FamiliaNoIdentity.java`, `V28__envio_unico_de_receitas.sql`, `V29__pessoas_da_familia.sql`, `backend/piggu-common/.../web/Meses.java`, `backend/Dockerfile`, `backend/scripts/dados-de-exemplo.sh`, `FamiliaResponse.java`, `scripts/conferir-acentos.sh`
+
+## D-193: Refresh já trocado que volta derruba aquela sessão
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (derrubar só aquele login, com 30 s de tolerância); a tabela separada foi do assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a auditoria (BUG-020) mostrou que um refresh já rotacionado, apresentado de novo, só recebia `401`: quem tivesse copiado o refresh e renovado antes do dono seguia com a sessão viva, sem nenhum sinal.
+- Decisão: cada renovação guarda o hash do refresh trocado em `refresh_rotated`, ligado à sessão (`ON DELETE CASCADE`). Se um refresh desses volta mais de 30 s depois da troca, a sessão é apagada (o login daquele aparelho e, pela D-188, o aparelho de push dela) e a resposta é o mesmo `401` de sempre. Dentro dos 30 s, só o `401`, para duas abas que renovam juntas não derrubarem o próprio login. As outras sessões da conta continuam.
+- Alternativas: revogar todas as sessões da conta, que tira do ar aparelhos que não têm nada com a cópia; guardar só o último refresh trocado numa coluna de `refresh_sessions`, que deixa de reconhecer a cópia depois de duas renovações do invasor.
+- Consequências: nenhum app muda, e a API não perde nem renomeia campo. Um cliente que reenviar um refresh antigo por erro, depois de 30 s, perde o login e volta para a tela de entrada. A tabela cresce uma linha por renovação; sai com a sessão e, na retenção diária, depois de 30 dias.
+- Onde ver: `backend/piggu-identity/src/main/resources/db/migration/V43__refresh_reaproveitado.sql`, `.../domain/AuthService.java` (`renovar`, `TOLERANCIA_DE_REUSO`), `.../domain/RefreshSessionRepository.java`, `.../domain/RetencaoDeDados.java`
+## D-194: Site corrige os achados da auditoria de 11/11/2026
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (limites de valor e data, projeção, "Ainda dá", texto da família, moeda de exibição, nomes); o assistente, dentro da autonomia recebida, nos detalhes técnicos abaixo
+- Registrado por: Claude
+- Contexto: a auditoria de 11/11/2026 achou no site a data presa no formulário de gasto (BUG-003), o Perfil passando de 390px (BUG-004), as Contas do mês sobrepostas (BUG-012), o "+" cobrindo o fim das páginas (BUG-013), valores e datas sem regra (BUG-008, BUG-023), o "Ainda dá" inflado quando as contas falham (BUG-002) e outros acabamentos (BUG-016, 024, 025, 026, 032, 036).
+- Decisão:
+  - Valor e data seguem o contrato comum (D-189): `core/ui/limites.ts` confere de R$ 0,01 até o teto de cada campo, com os textos do contrato, e a data entre 2000 e hoje + 2 anos. Gasto e receita pedem confirmação ("Essa data é dd/mm/aaaa. Lançar mesmo assim?") para data futura ou de mais de 1 ano atrás. No "a receber" a data combinada costuma ser futura, então lá a confirmação só aparece passando de 1 ano para frente ou para trás. O depósito do cofrinho é sempre de hoje no site, então não pergunta. A confirmação usa o `confirm()` do navegador, como o resto do site: os botões ficam OK e Cancelar.
+  - Depois de lançar, a data do gasto, da receita e do "a receber" volta para hoje. O rascunho do gasto (descrição, valor, categoria e data) fica no `sessionStorage` da aba e some ao lançar ou ao fechar a aba; conta, cartão e sessão não entram.
+  - A receita manda `idDoEnvio` (D-192): o mesmo id ao tentar de novo com o mesmo pedido; mudou o pedido, id novo.
+  - 503 e 504 sem a mensagem da API viram "Essa parte do Piggu está fora do ar agora. Tente de novo em instantes." (D-191).
+  - "Ainda dá para gastar": a fórmula do site continua a referência; o cartão fica em carregando até as contas chegarem e, se elas falham, mostra o erro com "Tentar de novo". O "por dia" continua arredondado para baixo, como no iOS e no Android, agora em centavos inteiros.
+  - Relatórios: no mês corrente, com o backend novo (D-190), a comparação é até o mesmo dia do mês anterior e a projeção explica que os fixos entram uma vez; sem os campos novos, fica como antes.
+  - O tour "Bem-vindo ao Piggu" só começa no Painel; `/aceite` e `/cpf` já em dia voltam ao Painel.
+  - Alvos de toque de 24px (caixas de seleção, estrelas e links soltos) e o aviso de cookies mais baixo em celular pequeno.
+- Alternativas: um diálogo próprio para a data, com os botões "Lançar" e "Corrigir a data", ficou para quando o site tiver um componente de diálogo; guardar o rascunho no `localStorage` deixaria o formulário no aparelho depois de fechar a aba.
+- Consequências: a demonstração (`api-da-demo.ts`) recusa o mesmo que o backend e devolve os campos novos da projeção. O site passa a esperar os campos de D-190 a D-192, mas funciona sem eles.
+- Onde ver: `frontend/src/app/core/ui/limites.ts`, `frontend/src/app/features/expenses/formulario-de-gasto.ts`, `frontend/src/app/features/incomes/formulario-de-receita.ts`, `frontend/src/app/features/dashboard/ainda-da-para-gastar.ts`, `frontend/src/app/features/reports/reports.ts`, `frontend/src/app/core/ui/mensagem-de-erro.ts`, `frontend/src/app/core/auth/auth.guard.ts`
+## D-195: Correções da auditoria no iOS: um só "Ainda dá", a fila que mostra o recusado e as regras de valor e data
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (mínimo R$ 0,01, tetos, confirmação de data, projeção, "Moeda de exibição", texto neutro da família, build 7); o assistente, dentro da autonomia recebida, nos detalhes técnicos
+- Registrado por: Claude
+- Contexto: a auditoria de 11/11/2026 achou no iOS o "Ainda dá para gastar" diferente na Siri e inflado enquanto as contas carregavam (BUG-002), gasto recusado na fila sumindo sem dizer qual (BUG-010), regras de valor e data soltas (BUG-008, BUG-011, BUG-023), texto grande, contraste e o + cobrindo conteúdo (BUG-013, BUG-014, BUG-015), textos cortados e nomes diferentes do site (BUG-025, BUG-027) e o teste de desempenho quebrado (BUG-019).
+- Decisão:
+  - O `AindaDaParaGastar.calcular` vai para `Compartilhado/` e é a única conta do Painel, da Siri e dos widgets (a mesma do `calcularContaDoMes` do site). O cartão fica carregando até as contas fixas e os membros chegarem; se as contas falham, mostra o erro com "Tentar de novo". O widget só mostra o número quando o app gravou as contas a pagar. Nome sem a lista de membros vira "…", nunca "Ex-membro".
+  - A fila guarda o gasto recusado (400, 422 e o 404 do Piggu) com o motivo, fora do envio, até a pessoa tocar em "Dispensar"; sobrevive a fechar o app. O que está na fila entra no total do mês e no "Ainda dá", marcado como pendente (o parcelado conta a 1ª parcela no mês da data).
+  - `Limites`: mínimo R$ 0,01 e tetos do contrato em lançar, editar, receita, a receber, depósito, conta fixa e orçamento, com os textos do contrato; o seletor de data vai de 01/01/2000 a hoje + 2 anos; data futura ou de mais de 1 ano atrás pede "Lançar mesmo assim?". A demonstração recusa o mesmo que o backend.
+  - A receita manda `idDoEnvio`, gerado uma vez por envio e reaproveitado ao tentar de novo; sem internet ela não vai para a fila (só o gasto vai) e o texto diz isso.
+  - 503 e 504 (ou `SERVICO_INDISPONIVEL`) mostram o texto do contrato. Os Relatórios usam `variacaoAteMesmoDia` e a explicação da projeção quando o backend manda os campos novos (D-190).
+  - O link vencido de senha é conferido ao abrir: sem rota própria no backend, o app manda uma senha que o backend sempre recusa e olha se a resposta é `LINK_INVALIDO` (o backend confere o link antes da senha).
+  - Botões em pílula com o estilo `.pilula` (fundo `suave`, texto na cor principal; destrutivo só com contorno), no lugar do `.bordered`. No texto grande: segmentados viram menu, folhas mostram o título em cima, o título grande da barra para em 36 pt, o calendário cresce até o 2º tamanho de acessibilidade, nome e e-mail encolhem em vez de quebrar a palavra.
+  - Nomes do site: "Lançamentos", "Metas do mês", "Fotos do mês"; o Mais tem os grupos do menu do site e o Planejar mostra o mesmo nos dois lugares. O Premium deixa a escolha do plano como ação principal; "Restaurar compras", "Termos de Uso" e "Aviso de Privacidade" ficam embaixo, discretos.
+- Alternativas: mandar a receita para a fila sem internet, como o gasto (fica para depois: precisa de outra fila e do aviso de recusa); pedir uma rota de conferência do link de senha ao backend (melhor, mas é outro PR); deixar o calendário parado no xxLarge (D-095), que a auditoria apontou.
+- Consequências: o número do "Ainda dá" demora o tempo das contas fixas para aparecer; o widget antigo, gravado antes desta versão, pede para abrir o app até a próxima atualização. Build 7, não enviado.
+- Onde ver: `ios-nativo/Compartilhado/AindaDaParaGastar.swift`, `ios-nativo/Piggu/Telas/Painel/ModeloDoPainel.swift` (`aindaDa`), `ios-nativo/Piggu/Core/Offline/FilaDeGastos.swift`, `ios-nativo/Piggu/Core/Formatos/Limites.swift`, `ios-nativo/Piggu/Core/Design/Vidro.swift` (`EstiloPilula`), `ios-nativo/Piggu/Core/Design/Fonte.swift`
+## D-196: Correções da auditoria no Android nativo
+- Data: 11/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, nas perguntas da auditoria de 11/11/2026 (mínimo, tetos, datas, projeção, textos da família e da moeda, versão 205); os detalhes técnicos, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a auditoria de 11/11/2026 achou no Android (AND-1 a AND-12) gasto de R$ 0,00 e receita de R$ 999.999.999,99 aceitos, formulário perdido ao matar o processo ou ao tocar em Voltar, link sem sessão descartado, o "Ainda dá para gastar" com "R$ 0,00 de contas a pagar" quando as contas falham, gasto recusado na fila sumindo sem dizer qual, o "mês atual" pelo fuso do aparelho e os textos do Material em inglês.
+- Decisão:
+  - Valores: mínimo R$ 0,01 e os tetos do backend (D-189) em lançar, editar, receita, a receber, depósito, orçamento e limite, conferidos no app com "Digite um valor a partir de R$ 0,01." e "O valor máximo é R$ 1.000.000,00." (ou R$ 10.000.000,00). Data futura ou de mais de um ano atrás pergunta "Essa data é dd/mm/aaaa. Lançar mesmo assim?" no gasto, na edição (só se a data mudou) e na receita; no a receber, a data é o vencimento e costuma ser futura, então não pergunta. A `ApiDaDemo` recusa o que o backend recusa (valor e data fora de 2000 até hoje + 2 anos).
+  - Formulários de gasto e receita guardam o rascunho no `SavedStateHandle`; o `CampoDeValor` não apaga mais o texto restaurado. Com algo digitado, Voltar, tocar fora ou arrastar a folha pergunta "Descartar este gasto?" (ou receita). O "Lançar" fica fora da rolagem.
+  - Receita leva `idDoEnvio` (D-192), repetido ao tentar de novo o mesmo pedido.
+  - Fila sem internet: o gasto recusado (400, 422, 404 do Piggu) fica no Room (versão 3, coluna `recusadoPor`) com item, valor, data e motivo até a pessoa tocar em "Dispensar". Os que esperam entram no total da lista e no "Ainda dá", marcados como aguardando envio.
+  - "Ainda dá para gastar": a conta do Painel do site (`calcularContaDoMes`, em `core:data`), a mesma do widget. Enquanto as contas do mês (ou, sem limite, as receitas) não chegam, o cartão fica carregando; se falham, mostra o erro com "Tentar de novo". Uma linha diz de onde vem o número, e a "Sobra do mês" diz "Receitas menos gastos".
+  - "Hoje" e o "mês atual" pelo fuso da conta (`America/Sao_Paulo`), não pelo do aparelho. O app força o pt-BR na Activity, para os textos do Material (folhas, calendário, busca) não saírem em inglês.
+  - Link recebido sem sessão (ou com pendência) fica guardado e abre depois do login; link para tela já aberta volta até ela em vez de empilhar outra.
+  - 503/504 sem texto ou com `SERVICO_INDISPONIVEL` mostram "Essa parte do Piggu está fora do ar agora. Tente de novo em instantes.".
+  - Projeção nos Relatórios: no mês corrente, compara com o mesmo dia do mês anterior (`variacaoAteMesmoDia`) e explica a projeção; sem os campos novos, fica como antes (D-190).
+  - Telas: insets fora da rolagem nas telas de entrada, folga do + no fim das listas das abas, números em uma linha só com a fonte grande, `primaryContainer` ajustado no gerador das cores para o rosa dar 4,5:1 (par conferido no `ContrasteTest`), "Lançamentos" e "Fotos do mês" no menu, seção Planejar do Mais igual à aba (com Relatórios), 3 depósitos no Painel com "Ver todos", "Saldo" no chip, bancos conectados antes da conta nova, "Dar" e "Tirar" Fofocoins, estrelas vazias em Lugares, campo de data que abre o calendário ao tocar em qualquer parte, "Limites dos outros meses" sem o mês atual, texto da família neutro e "Moeda de exibição" com a explicação.
+  - `versionCode` 205.
+- Alternativas: guardar o rascunho só no `rememberSaveable` (não sobrevive com o ViewModel recriado vazio); apagar o recusado da fila e só avisar (a pessoa não sabe qual gasto refazer); manter o "Ainda dá" sem as contas enquanto carrega (o número inflado da auditoria).
+- Consequências: o `docs/api` só muda com o PR do backend (D-190, D-192), que regrava o contrato; até lá, o `ContratoTest` do Android aceita `IncomeRequest.idDoEnvio` e os três campos novos do `ResumoDoMes` como "ainda não no contrato" (opcionais: o backend antigo ignora e não manda), e a lista sai quando o contrato regravado chegar à develop. O banco local vai para a versão 3 por migração automática, sem perder a fila. O widget passa a pedir as contas fixas e o resumo do mês; sem eles, fica com o último resumo.
+- Onde ver: `android-nativo/core/ui/.../formatos/Limites.kt`, `CampoDeData.kt`, `core/data/.../AindaDaParaGastar.kt`, `FilaNoRoom.kt`, `core/database/.../BancoDoPiggu.kt`, `feature/gastos/.../formulario/FormularioDeGastoViewModel.kt`, `feature/receitas/.../FormularioDeReceitaViewModel.kt`, `app/.../PigguApp.kt` (`FolhaDeLancar`, `LinkPendente`), `app/.../MainActivity.kt`
+
+## D-197: Exigências das lojas: manifesto de privacidade do iOS e página pública de excluir a conta
+- Data: 13/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, que levantou os ajustes no guia de lançamento; os detalhes técnicos, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a Apple exige o `PrivacyInfo.xcprivacy` de quem usa APIs com motivo obrigatório (o app e o widget usam `UserDefaults`) e o Google Play pede um link que funcione sem instalar o app, dizendo como excluir a conta e o que acontece com os dados.
+- Decisão:
+  - `ios-nativo/Piggu/PrivacyInfo.xcprivacy`: sem rastreamento, `UserDefaults` com os motivos CA92.1 (do próprio app) e 1C8F.1 (o grupo com o widget), e os dados coletados para o app funcionar (nome, e-mail, celular, id da conta, informações financeiras, fotos, compras, conteúdo lançado; diagnóstico sem identificar). `PigguWidgets/PrivacyInfo.xcprivacy`: só o `UserDefaults` do grupo (1C8F.1). Os SDKs de terceiros (Google, AdMob) trazem os deles. Nenhum uso de data de arquivo, tempo desde o boot ou espaço em disco no código do app.
+  - Página aberta `/excluir-conta` no site: o caminho no app e no site (Perfil → Excluir minha conta, digitando EXCLUIR), o pedido por e-mail para quem perdeu o acesso, o que é apagado, o que fica (a marca do CPF do teste grátis, 5 anos, e as cópias de segurança cifradas, até 5 semanas) e o aviso de cancelar na loja a assinatura feita pelo app.
+  - O Keychain no iOS (D-187) e a revogação da Apple (D-142) já estavam feitos; o README do iOS deixa de listá-los como pendentes.
+  - `ios-nativo/scripts/prints-das-lojas.sh` grava os prints da App Store pela demonstração (iPhone 6,9" e iPad 13"), com a barra de status limpa.
+  - `android-nativo/scripts/prints-das-lojas.sh` grava os do Google Play em 1080 × 1920 (9:16). O build `-Ppiggu.prints=true` da variante demo esconde a faixa "Demonstração" (`BuildConfig.PRINTS`); o APK normal da demonstração continua com ela.
+  - Prints que vendem: telas Painel, Gastos, Receitas, Relatórios, Orçamento, Metas, Calendário e Plano (Android) ou Família (iOS, onde a loja de teste não carrega fora do Xcode). Fora Contas e Cartões, que mostra nomes de bancos. A demonstração do iOS passa a ser da Ana Lima, com limite de R$ 4.500 como no Android (o "Ainda dá para gastar" fica positivo), "Banco Exemplo" no lugar de Nubank e Itaú e "Casa da Ana". O simulador fica em português, para a data do iPad.
+  - App Store pelas regras da Apple (asset best practices): cada print tem fundo na cor do Piggu, uma frase curta que acrescenta à tela e a tela no centro, no tamanho de cada aparelho e sem canal alfa (`ios-nativo/scripts/montar-prints.swift`). Aparelhos: iPhone com Dynamic Island médio (obrigatório) e grande, iPhone Duo por fora e iPad 13". A tela de dentro do Duo não sai do simulador, que não abre: fica para o aparelho. Sem preço, selo nem marca de terceiros: os gastos da demonstração do iOS deixam de citar lojas reais (Pão de Açúcar, Uber, Enel, Cinemark, Drogasil, Fnac, Shell, Arezzo, Centauro).
+  - Artes do iOS 27 (`ios-nativo/scripts/montar-criativos.swift`): cabeçalho da página do produto em 21:9 (3840 × 1646, uma ideia só: o porquinho e "O dinheiro da família, sem susto" na área segura central de 1646 × 661, telas do app nas laterais como ambiente) e resultado de busca em 3:2 (3840 × 2560, o app em uso: "Controle os gastos da família" e o Painel na área segura de 2168 × 1030). Uma cópia com a área segura marcada sai em `guias/`, só para conferir.
+  - Android, Relatórios: o detalhe ("1,6% a menos…", "Os gastos fixos entram uma vez…") desce para baixo do valor, na largura toda. Ao lado do valor ele espremia o rótulo, que quebrava letra a letra; as capturas da etapa 5 foram gravadas de novo.
+- Alternativas: um manifesto só, compartilhado pelos dois alvos (o widget declararia dados que não coleta); explicar a exclusão só no Aviso de Privacidade (o Google pede uma página própria).
+- Consequências: as respostas de privacidade no App Store Connect e a Segurança dos dados no Google Play precisam bater com o manifesto e com a página. O pedido por e-mail para quem não tem acesso é atendido à mão, confirmando pelo e-mail da conta.
+- Onde ver: `ios-nativo/Piggu/PrivacyInfo.xcprivacy`, `ios-nativo/PigguWidgets/PrivacyInfo.xcprivacy`, `frontend/src/app/features/legal/excluir-conta.html`, `ios-nativo/scripts/prints-das-lojas.sh`, `android-nativo/scripts/prints-das-lojas.sh`, `android-nativo/app/build.gradle.kts`
+
+## D-198: Casal e Família também pela compra da Apple no iPhone
+- Data: 13/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu, que criou no App Store Connect os seis produtos e os preços (Individual R$ 24,90, Casal R$ 34,90 e Família R$ 49,90 por mês; o anual é 10 vezes o mês); os ids e o teste, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a D-094 vendia no iPhone só o Premium individual (mensal e anual), e Casal e Família ficavam no site. A revisão da Apple pede um print de cada produto do grupo "Piggu Premium".
+- Decisão: `LojaDaApple.produtos` lista os seis: `br.com.piggu.premium.mensal` e `.anual` (Individual, os ids de antes) e `br.com.piggu.premium.casal.mensal`, `.casal.anual`, `.familia.mensal` e `.familia.anual`. O backend já tira o plano do id (`TipoDePlano.doProduto`: "casal" ou "familia" no id), sem mudança. O `Piggu.storekit` repete os nomes e os preços do App Store Connect, sem teste grátis (o sandbox mostrou o Individual Mensal sem oferta). O `PrintsUITests` carrega o `Piggu.storekit` pelo `SKTestSession` (o `xcodebuild test` ignora o arquivo do esquema e caía no sandbox, em inglês e em dólar) e grava um print com cada produto escolhido.
+- Alternativas: manter Casal e Família só no site (a Apple recusa produto enviado à revisão que não aparece no app).
+- Consequências: os ids de Casal e Família precisam bater com os do App Store Connect antes do próximo build; se forem outros, só muda a lista e o `.storekit`. Se houver teste grátis no App Store Connect, ele volta ao `.storekit`.
+- Onde ver: `ios-nativo/Piggu/Core/Loja/LojaDaApple.swift`, `ios-nativo/PigguTests/Piggu.storekit`, `ios-nativo/PigguUITests/PrintsUITests.swift`, `backend/piggu-identity/src/main/java/com/piggu/identity/billing/TipoDePlano.java`
+
+## D-199: Apagar e "Era uma receita" dentro da edição do gasto
+- Data: 14/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu (seguir com a proposta, 14/11/2026); os detalhes técnicos, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: uma usuária lançou um gasto no lugar de uma receita e não conseguiu apagar. Nos apps nativos o apagar só existia deslizando a linha; tocar no gasto abre a edição, que não tinha "Apagar". Também não havia como trocar gasto por receita.
+- Decisão:
+  - iOS e Android: a folha "Editar gasto" ganha "Apagar gasto" (fecha a folha e faz a mesma pergunta do deslize, com "só esta" ou "esta e as próximas" na parcela) e "Era uma receita". Os dois só aparecem para quem pode apagar (do compartilhado, quem lançou). O deslize continua.
+  - Site: a lixeira já ficava visível na linha; a edição ganha só "Era uma receita".
+  - Backend: `POST /api/expenses/{id}/virar-receita` cria a receita e apaga o gasto numa transação (mesma data, descrição, valor e compartilhamento; categoria de receita com o mesmo nome ou `Outros`). O histórico registra o gasto apagado e a receita criada. Parcela é recusada com `422`.
+- Alternativas: o app lançar a receita e apagar o gasto em duas chamadas (uma falha no meio duplica ou some com o lançamento); deixar trocar também a parcela (a receita não tem parcelas; cada parcela viraria uma receita solta).
+- Consequências: o gasto recorrente (que liga uma conta fixa automática) vira receita só no mês dele; a conta fixa continua e é apagada em Contas do mês. O gasto vindo do banco (Open Finance) que vira receita pode voltar na próxima sincronização, como já acontece ao apagar.
+- Onde ver: `backend/piggu-finance/.../domain/ExpenseService.java` (`virarReceita`), `GastoViraReceitaTest`, `ios-nativo/Piggu/Telas/Gastos/EditarGastoView.swift`, `android-nativo/feature/gastos/.../lista/Partes.kt` (`EditarGasto`) e `GastosViewModel.kt`, `frontend/src/app/features/expenses/expenses.ts`
+
+## D-200: Leitor de nota do iOS remonta as linhas e separa os itens
+- Data: 17/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu a opção de pegar cada item da nota; o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: uma usuária leu um cupom português do Lidl de € 17,72 e o leitor da câmera (D-093) mostrou € 7,32 e € 3,59. A câmera entrega a coluna dos nomes e a dos preços em blocos separados, e o leitor juntava tudo como linhas soltas: o "Val.Total" da tabela do IVA casava com "TOTAL" e o valor de baixo virava o total. Ela também queria lançar cada item da nota, não só o total.
+- Decisão: o leitor remonta as linhas do cupom pela posição de cada linha (a caixa que o Vision dá para cada linha do bloco), seguindo a inclinação do papel, antes de procurar o total. "Val.Total" não conta como total, e o valor na linha de baixo só vale se ela não tiver letras. Das linhas com descrição e valor no fim, até o total, saem os itens; a linha negativa ou de desconto ("Poupança Lidl Plus -0,80") tira do item de cima, e o código do começo e a quantidade do fim saem da descrição. Na câmera, "Usar o total" preenche o valor como antes e "Separar os itens" leva a lista ao formulário, onde dá para corrigir descrição e valor, apagar com o gesto e voltar a um valor só. Tudo sai num POST só, um item por linha da nota, com a categoria escolhida para todos ou automática por item.
+- Alternativas: tirar uma foto e ler com o Vision à parte (mais um passo para a pessoa, e o mesmo problema das colunas); mandar a foto para o leitor do backend (D-171), que depende do Premium e do consentimento do Gemini.
+- Consequências: a câmera só vê a parte do cupom que está na tela; a lista fica com a leitura de mais itens, então cupom comprido pede afastar o aparelho. A API não muda.
+- Onde ver: `ios-nativo/Piggu/Core/Formatos/LeitorDeCupom.swift`, `ios-nativo/Piggu/Telas/Gastos/LeitorDeNota.swift`, `ios-nativo/Piggu/Telas/LancarGastoView.swift`, `ios-nativo/PigguTests/SistemaTests.swift`
+
+## D-201: Gateway recusa com 426 o app abaixo da versão mínima, e o iOS mostra a tela de atualizar
+- Data: 26/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu escolheu o item no roadmap; o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: o contrato previa o aviso de "atualize o app" (API_SPEC, Compatibilidade, item 4) e o Android já mandava `User-Agent: Piggu-Android/<versão>` e tratava o 426 desde a A2 (D-101), mas o backend não recusava nada e o iOS não mandava a versão. Sem isso, uma mudança que quebre o app antigo, ou o fim da versão `2026-10-16` do aviso de privacidade (D-180), não tem como chegar a quem não atualizou.
+- Decisão: o gateway (`VersaoMinimaGlobalFilter`, logo depois da correlação e do limite por IP) lê o `User-Agent` `Piggu-Android/<versão>` ou `Piggu-iOS/<versão>` e, abaixo da mínima da plataforma, responde `426` com `codigo` `ATUALIZE_O_APP`, no corpo de erro de sempre, sem chamar o serviço. As mínimas vêm de `PIGGU_VERSAO_MINIMA_ANDROID` e `PIGGU_VERSAO_MINIMA_IOS`; vazias (o padrão), o filtro não faz nada, e uma mínima que não é versão (`2.0.0-beta`) impede o gateway de subir. A comparação é número a número (2.10 > 2.9, 2.0 = 2.0.0), com a versão de marketing (`versionName` do Android, `MARKETING_VERSION` do iOS), e o sufixo da variante (`-demo`) não conta. O site, o app Capacitor antigo e qualquer outro cliente nunca casam com o padrão e passam sempre. O iOS passa a mandar `User-Agent: Piggu-iOS/<versão>` em todo pedido; um 426 com esse código, em qualquer chamada, inclusive a renovação ao abrir, cobre o app com a tela "Atualize o Piggu" e o botão "Abrir a App Store", os mesmos textos do Android. Com `PIGGU_APP_STORE_ID` (o Apple ID do app no App Store Connect) o botão abre a ficha; vazio, a busca da loja.
+- Alternativas: mandar a versão num header próprio (`X-Piggu-Versao`), que o Android antigo não manda; comparar pelo `versionCode` e pelo build, que são diferentes nas duas lojas e não dizem nada a quem lê; recusar no serviço em vez do gateway, que repetiria a regra em sete lugares; deixar a mínima no banco para trocar sem reiniciar, que pede tela de admin e cache, e o deploy já reinicia o gateway em segundos.
+- Consequências: para forçar a atualização, a versão nova precisa de uma versão de marketing maior (2.0.1, não só o build ou o `versionCode` seguinte), e só se liga a mínima depois que a versão nova está nas duas lojas. Quem está com a versão velha não consegue usar nada até atualizar, nem sair da conta. O app iOS de hoje (2.0.0) não manda o `User-Agent` e passa sempre: o aviso só alcança quem tiver uma versão a partir desta.
+- Onde ver: `backend/piggu-gateway/src/main/java/com/piggu/gateway/VersaoMinimaGlobalFilter.java`, `backend/piggu-gateway/src/test/java/com/piggu/gateway/VersaoMinimaGlobalFilterTest.java`, `backend/docker-compose.yml`, `backend/.env.example`, `ios-nativo/Piggu/Core/API/ClienteDaAPI.swift`, `ios-nativo/Piggu/Telas/Entrada/AtualizeView.swift`, `ios-nativo/Piggu/PigguApp.swift`, `ios-nativo/PigguTests/ClienteDaAPITests.swift`, `docs/API_SPEC.md`
+
+## D-202: Banner do plano gratuito no Android; release sem ids da AdMob sai sem banner
+- Data: 26/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu as Tarefas 2 e 3 do plano de anúncios (D-180); o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a D-180 fixou o banner não personalizado do gratuito e o plano (`docs/superpowers/plans/2026-11-08-anuncios-plano-gratuito.md`) pedia que o build de release falhasse sem os ids reais. A conta AdMob ainda não existe (Tarefa 6, com o Dudu), e o CI e o job do AAB de produção montam o release em todo PR e em toda versão.
+- Decisão: `Usuario?.deveMostrarAnuncios(demo, hoje)` em `core:data` decide como a D-180 (gratuito, nem Premium nem ADMIN, fora da demo, 18 anos ou mais pelo `nascimento` no fuso de Brasília; o resto não mostra), e o `AppViewModel` põe o resultado em `PerfilDaMoldura.mostraAnuncios` a cada mudança da sessão. A moldura desenha `BannerDeAnuncio` acima da barra de abas, ou no pé do conteúdo com o trilho e a gaveta, só no Painel e nos Lançamentos. O SDK (`play-services-ads` 25.5.0) sobe uma vez, fora da thread principal, no primeiro banner, com classificação máxima PG; todo pedido leva `npa=1`; o tamanho é o adaptativo ancorado grande (`getLargeAnchoredAdaptiveBannerAdSize`, que substitui o de orientação atual, obsoleto na 25.0.0), pela largura da moldura; altura zero até chegar um anúncio. A permissão `AD_ID` sai do manifesto. O debug usa os ids de teste do Google. O release usa `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (propriedade do Gradle ou variável de ambiente), os dois juntos ou nenhum: sem eles, o banner não aparece e o id do app fica o de teste, que o SDK exige para abrir.
+- Alternativas: falhar o release sem os ids, como o plano dizia, que quebraria o CI e o AAB até a conta AdMob existir; deixar os ids reais no código, que espalha configuração por versão; pedir o anúncio só quando a aba aparece, sem iniciar o SDK antes, que atrasaria o primeiro banner sem ganho de privacidade.
+- Consequências: o AAB de produção gerado sem os ids sai sem anúncio, e ninguém percebe pelo build: antes de enviar a versão com anúncios ao Play, conferir que o job recebeu `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (o job do AAB lê as variáveis do repositório de mesmo nome, em Settings > Secrets and variables > Actions > Variables). O formulário de segurança dos dados do Play precisa declarar a AdMob (Tarefa 6). Os prints em aparelho (conta gratuita, Premium, modo avião, demo, fonte grande e tablet) ficam para a revisão, porque o ambiente que fez o PR não tem o SDK do Android.
+- Onde ver: `android-nativo/core/data/src/main/kotlin/br/com/piggu/core/data/RegrasDaConta.kt`, `android-nativo/core/data/src/test/kotlin/br/com/piggu/core/data/AnunciosTest.kt`, `android-nativo/app/src/main/kotlin/br/com/piggu/app/moldura/BannerDeAnuncio.kt`, `android-nativo/app/src/main/kotlin/br/com/piggu/app/moldura/Moldura.kt`, `android-nativo/app/src/main/kotlin/br/com/piggu/app/AppViewModel.kt`, `android-nativo/app/src/test/kotlin/br/com/piggu/app/AnunciosNaMolduraTest.kt`, `android-nativo/app/build.gradle.kts`, `android-nativo/app/src/main/AndroidManifest.xml`
+
+## D-203: Banner do plano gratuito no iOS; Release sem id do banner sai sem banner
+- Data: 26/11/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu as Tarefas 4 e 5 do plano de anúncios (D-180); o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a D-180 fixou o banner não personalizado do gratuito, e o plano (`docs/superpowers/plans/2026-11-08-anuncios-plano-gratuito.md`) pedia os ids reais da AdMob no Release. A conta AdMob ainda não existe (Tarefa 6, com o Dudu), e o CI monta o app em todo PR. O Android seguiu o mesmo caminho na D-202.
+- Decisão: `Conta.deveMostrarAnuncios(usuario, demo:, hoje:)` decide como a D-180 (gratuito, nem Premium nem ADMIN, fora do `-PigguDemo`, 18 anos ou mais pelo `nascimento`, contados no calendário gregoriano no fuso de Brasília; quem nasceu em 29/02 faz 18 em 28/02; sem usuário ou com nascimento ausente ou ilegível, não mostra). O `PrincipalView` lê a regra a cada desenho, então assinar o Premium ou trocar de conta muda o banner na hora. `BannerDeAnuncio` fica no pé das abas Painel e Lançamentos, por `safeAreaInset`, acima da barra de abas e abaixo do botão de lançar. O Google Mobile Ads (`swift-package-manager-google-mobile-ads` 13.13.0, que traz o User Messaging Platform 3.1.0, travados no `Package.resolved`) sobe uma vez, no primeiro banner, com classificação máxima PG; todo pedido leva `npa=1`; o tamanho é o adaptativo ancorado grande (`largeAnchoredAdaptiveBanner(width:)`, padrão da versão 13, que deixa obsoletos os de orientação atual), pela largura que a tela dá; altura zero até chegar um anúncio. Sem pedido de rastreamento (ATT) e sem `NSUserTrackingUsageDescription`. O `Info.plist` leva `GADApplicationIdentifier`, `PigguAdMobBanner` e os `SKAdNetworkItems` da lista do Google. No `Piggu.xcconfig`, o id do app é o de teste e o banner só tem o id de teste no Debug: o Release sai sem banner até alguém pôr os ids reais em `ADMOB_APP_ID` e `ADMOB_BANNER_ID[config=Release]`.
+- Alternativas: falhar o Release sem os ids, que quebraria o CI até a conta AdMob existir; deixar os ids no código Swift, que espalha configuração; iniciar o SDK na abertura do app, que carrega o Google para quem é Premium ou menor sem necessidade.
+- Consequências: um Arquivo para o TestFlight sem os ids reais sai sem anúncio, e ninguém percebe pelo build: antes de enviar a versão com anúncios, conferir o `Piggu.xcconfig`. O SDK traz o próprio manifesto de privacidade, que o Xcode junta ao do app; o formulário de privacidade da App Store precisa declarar a AdMob (Tarefa 6). Os testes rodam no CI; a verificação no simulador e no iPad (conta gratuita, Premium, modo avião, demo, fonte grande, iPad redimensionado) e os prints ficam para a revisão, porque o ambiente que fez o PR não tem Xcode.
+- Onde ver: `ios-nativo/Piggu/Core/Auth/Conta.swift`, `ios-nativo/PigguTests/AnunciosTests.swift`, `ios-nativo/Piggu/Telas/Componentes/BannerDeAnuncio.swift`, `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/Piggu/Info.plist`, `ios-nativo/Config/Piggu.xcconfig`, `ios-nativo/Piggu.xcodeproj/project.pbxproj`

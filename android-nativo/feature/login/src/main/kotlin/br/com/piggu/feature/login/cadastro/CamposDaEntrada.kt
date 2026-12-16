@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -61,7 +60,9 @@ import br.com.piggu.core.network.MensagemDeErro
 import br.com.piggu.core.ui.R as Comum
 import br.com.piggu.core.ui.formatos.EXEMPLO_DO_CELULAR
 import br.com.piggu.core.ui.formatos.EXEMPLO_DO_CPF
+import br.com.piggu.core.ui.formatos.MascaraDoCpf
 import br.com.piggu.core.ui.formatos.dataCurta
+import br.com.piggu.core.ui.formatos.digitosDoCpf
 import br.com.piggu.core.ui.formatos.ddiDoPais
 import br.com.piggu.core.ui.formatos.nomeDoPais
 import br.com.piggu.core.ui.formatos.paises
@@ -80,9 +81,9 @@ internal fun MolduraDaEntrada(titulo: String, subtitulo: String, conteudo: @Comp
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier
-                .verticalScroll(rememberScrollState())
+                // As barras e o teclado ficam fora da rolagem: o conteúdo não passa por baixo do relógio (BUG-017).
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -209,11 +210,13 @@ internal fun CampoDeCpf(
     foco: FocusRequester,
     dica: String? = null,
 ) {
+    // O campo guarda só os dígitos; a máscara é só de exibição, para o cursor não pular.
     OutlinedTextField(
-        documento,
+        digitosDoCpf(documento),
         aoDigitar,
         Modifier.fillMaxWidth().focusRequester(foco),
         label = { Text(stringResource(R.string.cadastro_cpf)) },
+        visualTransformation = MascaraDoCpf,
         placeholder = { Text(EXEMPLO_DO_CPF) },
         singleLine = true,
         isError = erro != null,

@@ -1,7 +1,7 @@
 # Piggu para iOS (nativo, SwiftUI)
 
-Versão nativa do Piggu, em Swift e SwiftUI, ao lado do app Capacitor (`frontend/ios`), que
-continua como está. iOS 17 ou mais novo, iPhone e iPad, Bundle ID `br.com.piggu.app`.
+Versão nativa do Piggu, em Swift e SwiftUI. Substitui o app Capacitor, que saiu do repositório
+(D-181). iOS 17 ou mais novo, iPhone e iPad, Bundle ID `br.com.piggu.app`.
 
 ## Como abrir
 
@@ -112,7 +112,9 @@ Só os SDKs da Apple (SwiftUI, Observation, Foundation, SwiftData, Network, Secu
 AuthenticationServices, CryptoKit, Charts, PhotosUI, UIKit para a câmera, MapKit, WidgetKit, AppIntents,
 LocalAuthentication, UserNotifications, TipKit, VisionKit, CoreSpotlight, Swift Testing) e o Google Sign-In (D-055), pelo Swift Package
 Manager: `GoogleSignIn-iOS` 10 (`https://github.com/google/GoogleSignIn-iOS`), que traz AppAuth,
-GTMAppAuth, GTMSessionFetcher, AppCheckCore e GoogleUtilities. As versões ficam presas em
+GTMAppAuth, GTMSessionFetcher, AppCheckCore e GoogleUtilities, e o Google Mobile Ads (D-180 e D-203):
+`swift-package-manager-google-mobile-ads` 13 (`https://github.com/googleads/swift-package-manager-google-mobile-ads`),
+que traz o User Messaging Platform, só para o banner do plano gratuito. As versões ficam presas em
 `Piggu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Nada além disso sem
 uma decisão nova.
 
@@ -183,16 +185,22 @@ compila e roda os testes num simulador de iPhone (`.github/workflows/ios-nativo.
     falha se ficarem diferentes do HTML do site).
   - Excluir minha conta no Mais e na tela dos termos (`DELETE /api/me`, digitando EXCLUIR).
 - **Sessão como no app web**: o access token fica só em memória; o refresh vem no cookie
-  HttpOnly (`Path=/api/auth`, `SameSite=Strict`) e fica no `HTTPCookieStorage` do sistema.
+  HttpOnly (`Path=/api/auth`, `SameSite=Strict`) e fica no `HTTPCookieStorage` do sistema, com
+  a pasta `Library/Cookies` fora do backup do iCloud e do computador.
   Em 401 o app faz uma única renovação (`POST /api/auth/refresh`) e repete o pedido; chamadas
   simultâneas esperam a mesma renovação. Ao abrir o app, a sessão é recuperada pelo cookie.
   Sair chama `POST /api/auth/logout` e apaga o cookie. Sem rede ao abrir, o app entra com o
   perfil guardado e renova a sessão quando a rede volta.
-- **Sessão no Keychain (desligada)**: com `PIGGU_REFRESH_NO_CORPO = YES` (build setting) ou
+- **Sessão no Keychain (ligada)**: com `PIGGU_REFRESH_NO_CORPO = YES` (build setting, ligado em Debug e Release) ou
   `-PigguRefreshNoCorpo YES`, o login pede `refreshNoCorpo` e o refresh vai para o Keychain
   (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, só com "Continuar conectado"), e
-  `/auth/refresh` e `/auth/logout` o recebem no corpo (D-072). Fica desligada até a etapa 1 do
-  backend chegar à produção.
+  `/auth/refresh` e `/auth/logout` o recebem no corpo (D-072). O backend já atende, como no
+  Android. Quem vinha da sessão no cookie entra de novo uma vez.
+- **Versão mínima (D-201)**: todo pedido leva `User-Agent: Piggu-iOS/<MARKETING_VERSION>`. Se o
+  gateway responder `426` com `ATUALIZE_O_APP`, a tela "Atualize o Piggu" cobre o app. O botão
+  abre a ficha na App Store com `PIGGU_APP_STORE_ID` (Apple ID do app, em `Config/Piggu.xcconfig`);
+  vazio, abre a busca da loja. Para forçar uma atualização, a versão nova precisa subir a
+  `MARKETING_VERSION` (2.0.1), não só o build.
 - **Painel** (`features/dashboard`): no topo, fixo, o "Ainda dá para gastar" (D-164); depois os cartões do site na ordem e com a visibilidade escolhidas em
   "Personalizar o Painel" (mesma chave e JSON do site, `piggu_painel_<id>`): sobra do mês,
   Para ficar de olho (orçamentos, fatura, contas do mês, quem está devendo), gasto e limite,
@@ -330,10 +338,17 @@ Receitas), em [`docs/prints/etapa-4/`](docs/prints/etapa-4/); os da etapa 5 (org
 - Abrir o app com o perfil guardado não espera a rede: as telas mostram o que guardaram e a
   renovação do token segue por trás (D-095). No simulador, com a build otimizada: 0,63 a 0,75 s
   do `init` ao Painel com dados, também com 3.000 gastos.
+- Correções da auditoria de 11/11/2026 (D-195): um só "Ainda dá para gastar" no Painel, na Siri e
+  nos widgets (`Compartilhado/AindaDaParaGastar.swift`), que espera as contas e mostra o erro; o
+  gasto recusado na fila fica visível até a pessoa dispensar, e o que está na fila entra no total;
+  mínimo, tetos e confirmação de data do contrato (`Core/Formatos/Limites.swift`), também na
+  demonstração; receita com `idDoEnvio`; botão em pílula `.pilula` com contraste de 4,5:1; no texto
+  grande, os segmentados viram menu, as folhas mostram o título em cima e o calendário cresce até o
+  2º tamanho de acessibilidade.
 
 ## Versão e envio
 
-Versão 2.0.0 (`MARKETING_VERSION`), build 4 (`CURRENT_PROJECT_VERSION`), Bundle ID
+Versão 2.0.0 (`MARKETING_VERSION`), build 8 (`CURRENT_PROJECT_VERSION`, com a develop de 26/11/2026: D-197 a D-200; o build 7 foi enviado em 12/11; o envio seguinte sobe para 9), Bundle ID
 `br.com.piggu.app`, time `H766LA27ZJ`, assinatura automática. Entitlements: push
 (`aps-environment`, que o Xcode troca para production ao exportar), App Group
 `group.br.com.piggu.app` (o widget também), Entrar com Apple e os domínios associados de
@@ -360,13 +375,14 @@ plano ativo. Com `-PigguDemo`, a compra vira Premium pela App Store na API falsa
 
 ## O que falta
 
-- **Revogar o token da Apple ao excluir a conta**, que a App Store exige: falta no backend
-  (`docs/API_SPEC.md`).
-- **Ligar o Keychain**: trocar `PIGGU_REFRESH_NO_CORPO` para `YES` quando a etapa 1 do backend
-  estiver em produção.
 - **Leitura da nota pela IA** (a foto inteira com os itens, no site): por enquanto só no site; o
   app lê o total e a data do cupom pela câmera.
 - **Trazer do banco** na importação (os débitos do Open Finance, Premium): por enquanto só no site.
-- Prints para a App Store.
+- Prints para a App Store: `scripts/prints-das-lojas.sh` captura pela demonstração no iPhone 18 Pro
+  (Dynamic Island médio, obrigatório), 18 Pro Max, iPhone Duo (por fora) e iPad 13", e o
+  `scripts/montar-prints.swift` põe a frase e o fundo (D-197). Saem em `~/Desktop/prints-das-lojas/ios`.
+  Falta a tela de dentro do Duo (2007 × 2853), que o simulador não abre, e subir.
+  O cabeçalho (21:9) e o resultado de busca (3:2) do iOS 27 saem de `scripts/montar-criativos.swift`
+  com as capturas do 18 Pro Max, em `~/Desktop/prints-das-lojas/ios/criativos`.
 - Medir a abertura num iPhone de verdade (Instruments, App Launch); no simulador o carregamento
   antes do `init` não vale como medida.

@@ -1,5 +1,7 @@
 package br.com.piggu.feature.gastos.lista
 
+import br.com.piggu.core.network.MensagemDeErro
+import br.com.piggu.core.ui.R as CoreUi
 import androidx.lifecycle.viewModelScope
 import br.com.piggu.core.data.CacheDeRespostas
 import br.com.piggu.core.data.Carga
@@ -140,6 +142,22 @@ class GastosViewModelTest {
         // Gasto da Ana sem mais ninguém na casa? A demo tem o Beto: o compartilhado vai.
         assertTrue(fixas.pedidos.any { it.startsWith("PUT /api/expenses/${uber.id} {\"item\":\"Uber Centro\",\"categoria\":\"Lazer\",\"valor\":30") })
         viewModel.estado.esperar { e -> e.gastos?.any { it.id == uber.id && it.categoria == "Lazer" } == true }
+        // A data não mudou: fica fora do pedido.
+        assertFalse(fixas.pedidos.last { it.startsWith("PUT ") }.contains("\"data\""))
+    }
+
+    @Test
+    fun `editar a data manda o dia novo`() = runTest {
+        val fixas = RespostasFixas()
+        val viewModel = tela(fixas)
+        val uber = viewModel.gasto("Uber Centro")
+
+        viewModel.abrirEdicao(uber)
+        val outroDia = java.time.LocalDate.parse(uber.data).minusDays(3)
+        viewModel.mudarData(outroDia)
+        viewModel.salvarEdicao()
+        viewModel.estado.esperar { it.edicao == null }
+        assertTrue(fixas.pedidos.any { it.startsWith("PUT /api/expenses/${uber.id}") && it.contains("\"data\":\"$outroDia\"") })
     }
 
     @Test
@@ -164,6 +182,28 @@ class GastosViewModelTest {
         viewModel.confirmarExclusao()
         ate { rede.financas.listarGastos("2026-10").none { it.id == padaria.id } }
         assertTrue(fixas.pedidos.contains("DELETE /api/expenses/${padaria.id}"))
+    }
+
+    @Test
+    fun `da edicao, apagar fecha a folha e Era uma receita troca de lista`() = runTest {
+        val fixas = RespostasFixas()
+        val viewModel = tela(fixas)
+        val padaria = viewModel.gasto("Padaria")
+
+        viewModel.abrirEdicao(padaria)
+        assertTrue(viewModel.estado.value.edicao!!.podeApagar)
+        viewModel.apagarDaEdicao()
+        assertNull(viewModel.estado.value.edicao)
+        assertEquals(ExclusaoPendente(padaria, eAsProximas = false), viewModel.estado.value.exclusao)
+        viewModel.desfazer()
+
+        viewModel.abrirEdicao(padaria)
+        viewModel.pedirReceita()
+        assertTrue(viewModel.estado.value.edicao!!.confirmarReceita)
+        viewModel.virarReceita()
+        viewModel.estado.esperar { it.edicao == null && it.aviso != null }
+        assertTrue(fixas.pedidos.any { it.startsWith("POST /api/expenses/${padaria.id}/virar-receita") })
+        ate { rede.financas.listarGastos("2026-10").none { it.id == padaria.id } }
     }
 
     @Test
@@ -231,23 +271,46 @@ class GastosViewModelTest {
     }
 
     @Test
-    fun `gasto da fila aparece no dia como aguardando e fora do total`() = runTest {
+    fun `gasto da fila aparece no dia como aguardando e entra no total, e o recusado fica ate dispensar`() = runTest {
         val lancamento = NovoLancamento(
             data = "2026-10-27",
             itens = listOf(ItemDeGasto("Pão de queijo", valor = BigDecimal("12.00"))),
             idDoEnvio = "envio-1",
         )
-        val fila = FilaNaMemoria(listOf(GastoAguardando("envio-1", lancamento, 0)), recusados = 2)
+        val recusado = GastoAguardando("envio-2", lancamento.copy(idDoEnvio = "envio-2"), 0, motivo = "Confira a data.")
+        val fila = FilaNaMemoria(listOf(GastoAguardando("envio-1", lancamento, 0)), recusados = listOf(recusado))
         val viewModel = tela(fila = fila)
         val estado = viewModel.pronto()
         val dia = estado.dias.first { it.dia == "2026-10-27" }
         val linha = dia.gastos.single { it.aguardando }
         assertEquals("Pão de queijo", linha.gasto.item)
-        assertEquals(2, estado.recusados)
-        assertEquals(estado.gastos!!.fold(BigDecimal.ZERO) { s, g -> s + g.valor }, estado.total)
+        assertEquals(listOf(recusado), estado.recusados)
+        assertEquals(estado.gastos!!.fold(BigDecimal("12.00")) { s, g -> s + g.valor }, estado.total)
+        assertEquals(BigDecimal("12.00"), estado.totalAguardando)
 
-        viewModel.esquecerRecusados()
-        viewModel.estado.esperar { it.recusados == 0 }
+        viewModel.dispensarRecusado("envio-2")
+        viewModel.estado.esperar { it.recusados.isEmpty() }
+    }
+
+    @Test
+    fun `editar recusa zero e passar do teto, e a data trocada para longe pergunta antes`() = runTest {
+        val fixas = RespostasFixas()
+        val viewModel = tela(fixas)
+        viewModel.abrirEdicao(viewModel.gasto("Uber Centro"))
+        viewModel.mudarValor(BigDecimal("0"))
+        viewModel.salvarEdicao()
+        assertEquals(MensagemDeErro.DoApp(CoreUi.string.valor_minimo), viewModel.estado.value.edicao!!.erro)
+        viewModel.mudarValor(BigDecimal("999999999.99"))
+        viewModel.salvarEdicao()
+        assertEquals(MensagemDeErro.DoApp(CoreUi.string.valor_maximo_gasto), viewModel.estado.value.edicao!!.erro)
+
+        viewModel.mudarValor(BigDecimal("20.00"))
+        viewModel.mudarData(java.time.LocalDate.of(2027, 6, 1))
+        viewModel.salvarEdicao()
+        assertTrue(viewModel.estado.value.edicao!!.confirmarData)
+        assertTrue(fixas.pedidos.none { it.startsWith("PUT ") })
+        viewModel.salvarEdicaoMesmoAssim()
+        viewModel.estado.esperar { it.edicao == null }
     }
 
     @Test

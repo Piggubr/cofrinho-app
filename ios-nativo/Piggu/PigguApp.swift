@@ -57,6 +57,7 @@ struct RaizView: View {
     @Environment(Sessao.self) private var sessao
     @AppStorage(Tema.chave) private var temaEscolhido = Tema.chiclete
     @AppStorage(ModoDeAparencia.chave) private var modo = ModoDeAparencia.automatico
+    @AppStorage(ModoDeAparencia.chaveFundoPreto) private var fundoPreto = false
     @Environment(\.scenePhase) private var fase
     @State private var trava = TravaDoApp()
     private let central = CentralDeRotas.compartilhada
@@ -70,34 +71,41 @@ struct RaizView: View {
         temaEscolhido.premium && sessao.usuario?.plano != .premium ? .chiclete : temaEscolhido
     }
 
+    private var paleta: Paleta { fundoPreto ? tema.paleta.comFundoPreto : tema.paleta }
+
     var body: some View {
         Group {
-            switch sessao.estado {
-            case .verificando:
-                VStack(spacing: 16) {
-                    Image("Logo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .accessibilityLabel("Piggu")
-                    ProgressView()
+            if sessao.precisaAtualizar {
+                // Versao abaixo da minima (D-201): nada mais funciona ate atualizar.
+                AtualizeView()
+            } else {
+                switch sessao.estado {
+                case .verificando:
+                    VStack(spacing: 16) {
+                        Image("Logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 96, height: 96)
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .accessibilityLabel("Piggu")
+                        ProgressView()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(paleta.fundo)
+                case .deslogado:
+                    LoginView()
+                case let .logado(usuario) where usuario.termosPendentes:
+                    AceiteView()
+                case let .logado(usuario) where usuario.sobreVocePendente:
+                    SobreVoceView()
+                case .logado:
+                    PrincipalView(rota: $rota)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(tema.paleta.fundo)
-            case .deslogado:
-                LoginView()
-            case let .logado(usuario) where usuario.termosPendentes:
-                AceiteView()
-            case let .logado(usuario) where usuario.sobreVocePendente:
-                SobreVoceView()
-            case .logado:
-                PrincipalView(rota: $rota)
             }
         }
         .background {
             JanelaDaTrava(trava: trava, ativa: trava.travado && sessao.usuario != nil,
-                          paleta: tema.paleta, esquema: modo.esquema)
+                          paleta: paleta, esquema: modo.esquema)
         }
         .background(FecharTecladoAoTocarFora())
         .scrollDismissesKeyboard(.interactively)
@@ -126,9 +134,9 @@ struct RaizView: View {
                     }
             }
         }
-        .environment(\.paleta, tema.paleta)
+        .environment(\.paleta, paleta)
         .preferredColorScheme(modo.esquema)
-        .tint(tema.paleta.primaria)
+        .tint(paleta.primaria)
         .font(.sora())
         .animation(.default, value: sessao.estado)
         // Renovacao e compra feitas fora desta tela chegam ao backend enquanto o app esta aberto.

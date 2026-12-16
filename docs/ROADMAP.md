@@ -1,6 +1,6 @@
 # Roadmap do Piggu
 
-Última atualização: 06/11/2026.
+Última atualização: 26/11/2026.
 
 **Regra:** concluiu um item? Atualize este arquivo no mesmo PR que o conclui.
 
@@ -9,6 +9,7 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 - [Plano do app nativo iOS](https://claude.ai/artifact/EsG2Vns9DSeAbHqWJTDD3Y) (etapas 0 a 9)
 - [Plano do app nativo Android](https://claude.ai/artifact/K5Cy7Xw1w3L71bEGpGzR9G) (etapas A0 a A9)
 - [Planos Premium](planos-premium.md)
+- [Anúncios no plano gratuito](superpowers/plans/2026-11-08-anuncios-plano-gratuito.md) (D-180)
 
 ## Agora
 
@@ -17,33 +18,42 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 
 ## Depois (próximos 1 a 2 meses)
 
+- Anúncios no plano gratuito (D-180): textos, transição da versão do aviso, o Android (D-202) e o iOS (D-203) feitos; falta, com o Dudu, a conta AdMob, os ids (no Android, as variáveis do repositório `ADMOB_APP_ID` e `ADMOB_BANNER_ID`; no iOS, o `Piggu.xcconfig`), o bloqueio de categorias, o `app-ads.txt` e os formulários das lojas (Tarefa 6). A versão `2026-10-16` do aviso deixa de valer em 07/01/2027: até lá, os apps nas lojas precisam estar atualizados.
 - Entrar com Apple: pôr no servidor o Bundle ID em `APPLE_CLIENT_IDS` e a chave `.p8` com o Entrar com Apple em `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_CHAVE`, sem a qual excluir a conta não revoga na Apple (D-072 e D-142).
 - Abrir um grupo "Nativo" no TestFlight, agora que a etapa 4 do iOS está pronta.
 - App Store Connect: grupo "Piggu Premium" com os produtos `br.com.piggu.premium.mensal` e `.anual`, preços, notificações V2 em `/api/billing/webhooks/app-store` e `APP_STORE_APP_APPLE_ID` no servidor (D-094).
-- iOS nativo: liberar o 2.0.0 (build 5), enviado em 06/11 a partir do PR #156, para o grupo de testes no TestFlight (com o Dudu). O próximo envio sobe `CURRENT_PROJECT_VERSION` para 6 e só sai quando o Dudu pedir ([ios-nativo/README](../ios-nativo/README.md)).
+- iOS nativo: liberar o 2.0.0 (build 6), enviado em 10/11 com a data na edição do gasto (D-185), para o grupo de testes no TestFlight (com o Dudu). O build 7 (correções da auditoria, D-195) foi enviado em 12/11. O build 8 (develop de 26/11, D-197 a D-200) está no repositório e sai quando o Dudu pedir; o envio seguinte sobe `CURRENT_PROJECT_VERSION` para 9 ([ios-nativo/README](../ios-nativo/README.md)).
 - iOS nativo: foto do recibo no +, num PR à parte (D-098).
 - Medir a abertura do 2.0.0 num iPhone de verdade (Instruments, App Launch): a meta é menos de 1 segundo até o Painel com cache (D-095).
 - Abrir o acesso fechado (Cloudflare Access) antes de mandar o app para a revisão da Apple.
 - Android: mapa dentro do app (Maps Compose) quando houver a chave do Google Maps (D-125).
-- Android: o próximo AAB é o `versionCode` 203 (2.0.0, PR #156). Depois do merge na `main`, rodar à mão o job "AAB de produção" do `android-nativo.yml` e enviar o `app-producao-release.aab` ao Play Console, com o Dudu. O secret `PIGGU_GOOGLE_SERVICES_BASE64` existe no repositório desde 04/11, então este AAB já sai com push (D-166).
+- Android: o AAB 204 (data na edição do gasto, D-185) foi gerado em 10/11. O AAB 205 (auditoria, D-196) foi gerado em 12/11. A develop de 26/11 (D-197 a D-199 e o CPF, #198) leva o `versionCode` 206: depois do merge na `main`, rodar à mão o job "AAB de produção" do `android-nativo.yml` e enviar o `app-producao-release.aab` ao Play Console, com o Dudu. O envio seguinte precisa do 207. O secret `PIGGU_GOOGLE_SERVICES_BASE64` existe no repositório desde 04/11, então o AAB já sai com push (D-166).
 - Android: criar no Play Console e no Google Cloud as assinaturas, a conta de serviço e o Pub/Sub da compra (D-132, D-133).
-- Android: enviar o 2.0.0 ao teste interno do Play Console (só com a confirmação do Dudu), criar o ID OAuth do Android com a chave do Play (D-104) e, depois, apagar `frontend/android` e o `android-demo.yml`.
+- Android: enviar o 2.0.0 ao teste interno do Play Console (só com a confirmação do Dudu), criar o ID OAuth do Android com a chave do Play (D-104).
+- Antes de cobrar o Premium: identificar o fornecedor nos Termos e no Aviso de Privacidade (nome, CPF ou CNPJ e endereço, Decreto 7.962/2013, art. 2º) e nomear o provedor de hospedagem na tabela de operadores. Depende do Dudu decidir se abre CNPJ.
 - Stripe de verdade: conta, produto com os dois preços, webhook e Portal do Cliente ([planos Premium](planos-premium.md#falta-antes-de-cobrar-de-verdade)).
 - Religar o Open Finance e o leitor próprio de nota, desligados antes da 1.0.0 ([planos Premium](planos-premium.md#desligado-por-enquanto-lembrar-de-reverter)).
-- Um mês depois do 2.0.0 estar na loja sem problemas: apagar `frontend/ios` e os workflows `ios-demo.yml` e `ios-producao.yml`.
 
 ## Ideias (sem compromisso)
 
 - Importar o histórico da planilha antiga, porque o banco sobe vazio ([backend/README](../backend/README.md#o-que-ainda-falta)).
 - Academia, que só existia no app antigo e ficou de fora ([frontend/README](../frontend/README.md#o-que-ainda-falta)).
 - Premium vencido: desconectar o banco sozinho 30 dias depois, com aviso ([planos Premium](planos-premium.md#falta-antes-de-cobrar-de-verdade)).
-- Aviso de "atualize o app" quando a versão instalada for velha demais ([plano iOS](https://claude.ai/artifact/EsG2Vns9DSeAbHqWJTDD3Y)).
 - Congelar features novas no site enquanto a migração para o nativo anda ([plano iOS](https://claude.ai/artifact/EsG2Vns9DSeAbHqWJTDD3Y)).
 - Dividir código entre iOS e Android com Kotlin Multiplatform, se manter duas camadas de rede virar problema ([plano Android](https://claude.ai/artifact/K5Cy7Xw1w3L71bEGpGzR9G)).
 - Oferecer o Stripe também dentro do app Android, se as regras do Google Play no Brasil deixarem ([plano Android](https://claude.ai/artifact/K5Cy7Xw1w3L71bEGpGzR9G)).
 
 ## Feito recentemente
 
+- 26/11/2026: aviso de "atualize o app": o gateway responde `426 ATUALIZE_O_APP` ao app abaixo da versão mínima (`PIGGU_VERSAO_MINIMA_ANDROID` e `_IOS`, desligadas por padrão), e o iOS manda a versão no `User-Agent` e mostra a tela de atualizar, como o Android já fazia (D-201).
+- 26/11/2026: Android: banner não personalizado da AdMob no Painel e nos Lançamentos para conta gratuita e adulta, com os ids de teste no debug e os reais do release por `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (D-202, Tarefas 2 e 3 do plano de anúncios).
+- 14/11/2026: "Apagar gasto" e "Era uma receita" na edição do gasto no iOS e no Android (o apagar só existia deslizando), "Era uma receita" no site e `POST /api/expenses/{id}/virar-receita` no backend (D-199).
+- 13/11/2026: exigências das lojas (D-197): manifesto de privacidade no iOS e no widget, página pública `/excluir-conta` para o Google Play e prints pela demonstração.
+- 11/11/2026: correções do backend da auditoria: gateway com 503/504 e prazos (D-191), valor a partir de R$ 0,01 e faixa de datas (D-189), projeção do mês com os fixos uma vez (D-190), receita com `idDoEnvio`, mês validado, dividir só com a família, fotos numa instalação nova e mensagens com acento (D-192).
+- 11/11/2026: site com os achados da auditoria corrigidos: data do gasto volta para hoje, limites de valor e data do contrato, rascunho do gasto, receita com `idDoEnvio`, Perfil e Contas do mês no celular, "+" sem cobrir o fim das páginas, "Ainda dá" sem número inflado, projeção até o mesmo dia e tour só no Painel (D-194).
+- 11/11/2026: iOS nativo, correções da auditoria: um só "Ainda dá para gastar" no Painel, na Siri e nos widgets, sem número inflado enquanto as contas carregam; gasto recusado na fila visível; mínimo, tetos e datas do contrato; receita sem duplicar; texto grande, contraste e o + sem cobrir conteúdo; nomes iguais ao site; build 7 (D-195).
+
+- 11/11/2026: Android: correções da auditoria (D-196): valor mínimo e tetos com texto próprio, confirmação de data, rascunho que sobrevive à morte do processo e pergunta antes de descartar, link guardado até o login, gasto recusado da fila visível até dispensar, "Ainda dá" com carregando e erro (o mesmo cálculo no widget), fuso de Brasília, contraste e textos do Material em pt-BR, `versionCode` 205.
 - 06/11/2026: conferir a fatura do cartão em PDF, no site, no iOS e no Android: o app mostra o que já foi lançado, o que falta e o que conferir, e adiciona as compras que faltam, com as parcelas; no gratuito só as contagens (D-172). Merge depois do teste com faturas reais.
 - 04/11/2026: Android: push no app nativo pelo Firebase Messaging, com o registro do aparelho ao entrar, ao ligar o aviso e ao trocar o token, e a saída ao deslogar (D-166).
 - 03/11/2026: começo do mês no Painel, no Android, no iOS e no site: enquanto o mês não tem gasto, o cartão "Como foi outubro" mostra as categorias e os últimos gastos do mês anterior, com atalho para o ano em Relatórios (D-165).

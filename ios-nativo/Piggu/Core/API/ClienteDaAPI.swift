@@ -25,6 +25,24 @@ enum ConfiguracaoDaAPI {
         }
         return (Bundle.main.object(forInfoDictionaryKey: "PigguRefreshNoCorpo") as? String) == "YES"
     }
+
+    /// Vai em todo pedido. O gateway compara a versao com a minima do iOS e, abaixo dela,
+    /// responde 426 ATUALIZE_O_APP (D-201). E a MARKETING_VERSION do projeto (ex.: 2.0.0).
+    static let agente: String = {
+        let versao = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return "Piggu-iOS/\(versao ?? "0")"
+    }()
+
+    /// Abre a ficha do Piggu na App Store. Com o numero do app (`PIGGU_APP_STORE_ID`, o Apple ID
+    /// do App Store Connect) vai direto a ficha; sem ele, a busca da loja.
+    static var linkDaLoja: URL {
+        if let id = Bundle.main.object(forInfoDictionaryKey: "PigguAppStoreID") as? String,
+           !id.isEmpty, !id.hasPrefix("$("), id.allSatisfy(\.isNumber),
+           let url = URL(string: "itms-apps://apps.apple.com/app/id\(id)") {
+            return url
+        }
+        return URL(string: "itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?media=software&term=Piggu")!
+    }
 }
 
 enum ErroDaAPI: LocalizedError, Equatable {
@@ -51,7 +69,11 @@ enum ErroDaAPI: LocalizedError, Equatable {
             return String(localized: "O acesso ao servidor está protegido e o app ainda não consegue passar por essa proteção.")
         case .sessaoEncerrada:
             return String(localized: "Sua sessão venceu. Entre novamente.")
-        case let .servidor(status, mensagem, _):
+        case let .servidor(status, mensagem, codigo):
+            // Gateway com o servico fora do ar ou lento (D-191): o texto do contrato, com ou sem corpo.
+            if status == 503 || status == 504 || codigo == "SERVICO_INDISPONIVEL" {
+                return String(localized: "Essa parte do Piggu está fora do ar agora. Tente de novo em instantes.")
+            }
             if let mensagem, !mensagem.isEmpty {
                 return mensagem
             }
@@ -75,7 +97,19 @@ struct TransporteURLSession: Transporte {
     /// HttpOnly do refresh, enviado sozinho nas chamadas para /api/auth.
     var sessao: URLSession = .shared
 
+    /// O sistema grava esse cookie em Library/Cookies, que entra no backup do iCloud e do
+    /// computador. Fora do backup, o refresh de 30 dias fica so neste iPhone, como no Keychain
+    /// (`ThisDeviceOnly`). Roda uma vez por abertura, antes do primeiro pedido.
+    static let cookiesForaDoBackup: Void = {
+        var pasta = URL.libraryDirectory.appending(path: "Cookies", directoryHint: .isDirectory)
+        var valores = URLResourceValues()
+        valores.isExcludedFromBackup = true
+        try? FileManager.default.createDirectory(at: pasta, withIntermediateDirectories: true)
+        try? pasta.setResourceValues(valores)
+    }()
+
     func enviar(_ pedido: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        _ = Self.cookiesForaDoBackup
         let (dados, resposta) = try await sessao.data(for: pedido)
         guard let http = resposta as? HTTPURLResponse else {
             throw ErroDaAPI.respostaInvalida
@@ -112,6 +146,7 @@ actor ClienteDaAPI {
     private var geracao = 0
     private var aoRenovar: (@Sendable (Usuario) async -> Void)?
     private var aoPerderSessao: (@Sendable () async -> Void)?
+    private var aoPrecisarAtualizar: (@Sendable () async -> Void)?
 
     private let decodificador = JSONDecoder()
     private let codificador = JSONEncoder()
@@ -131,12 +166,15 @@ actor ClienteDaAPI {
     /// O login pede o refresh no corpo (`refreshNoCorpo`) so quando ha onde guarda-lo.
     nonisolated var pedeRefreshNoCorpo: Bool { cofre != nil }
 
+    /// - Parameter aoPrecisarAtualizar: o gateway recusou esta versao do app (426 ATUALIZE_O_APP).
     func configurar(
         aoRenovar: @escaping @Sendable (Usuario) async -> Void,
-        aoPerderSessao: @escaping @Sendable () async -> Void
+        aoPerderSessao: @escaping @Sendable () async -> Void,
+        aoPrecisarAtualizar: (@Sendable () async -> Void)? = nil
     ) {
         self.aoRenovar = aoRenovar
         self.aoPerderSessao = aoPerderSessao
+        self.aoPrecisarAtualizar = aoPrecisarAtualizar
     }
 
     func guardar(_ tokens: ParDeTokens, lembrar: Bool = true) {
@@ -365,6 +403,7 @@ actor ClienteDaAPI {
         var pedido = URLRequest(url: url)
         pedido.httpMethod = metodo
         pedido.setValue("application/json", forHTTPHeaderField: "Accept")
+        pedido.setValue(ConfiguracaoDaAPI.agente, forHTTPHeaderField: "User-Agent")
         // Mesmo site que a API: o cookie SameSite=Strict do refresh pode ir junto.
         pedido.mainDocumentURL = urlBase
         if let corpo {
@@ -389,6 +428,12 @@ actor ClienteDaAPI {
         // O URLSession segue redirects: se o Access desviou, a resposta final e a tela dele.
         if let host = resultado.1.url?.host, host.hasSuffix("cloudflareaccess.com") {
             throw ErroDaAPI.bloqueadoPeloAccess
+        }
+        // Versao abaixo da minima (D-201): qualquer chamada, ate o refresh, leva a tela de atualizar.
+        // O erro segue para quem chamou, como os outros (validar).
+        if resultado.1.statusCode == 426,
+           (try? decodificador.decode(CorpoDeErro.self, from: resultado.0))?.codigo == "ATUALIZE_O_APP" {
+            await aoPrecisarAtualizar?()
         }
         return resultado
     }

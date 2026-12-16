@@ -44,7 +44,7 @@
   <div class="cartao-titulo">
     <h2 i18n>Lançar gasto</h2>
   </div>
-  <app-formulario-de-gasto (lancado)="aoLancar($event)" />
+  <app-formulario-de-gasto (lancado)="aoLancar($event)" (falhou)="aviso.set('')" />
 </section>
 
 <section class="cartao">
@@ -126,6 +126,11 @@
             <button i18n type="button" class="botao contorno pequeno" (click)="cancelarEdicao()">
               Cancelar
             </button>
+            @if (!gasto.parcelas && (!gasto.compartilhado || ehMeu(gasto))) {
+              <button i18n type="button" class="botao fantasma pequeno" (click)="virarReceita(gasto)">
+                Era uma receita
+              </button>
+            }
           </div>
         </div>
       } @else {

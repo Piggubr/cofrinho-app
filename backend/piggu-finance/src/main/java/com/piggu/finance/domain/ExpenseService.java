@@ -59,7 +59,9 @@ public class ExpenseService {
     private final PaymentAccountRepository contas;
     private final DivisaoDeGastos divisao;
     private final TrilhaDeAuditoria trilha;
+    private final PessoasDaFamilia pessoas;
     private final JdbcTemplate jdbc;
+    private final IncomeService receitas;
 
     public ExpenseService(ExpenseRepository repositorio,
                           CategoryService categorias,
@@ -68,7 +70,9 @@ public class ExpenseService {
                           PaymentAccountRepository contas,
                           DivisaoDeGastos divisao,
                           TrilhaDeAuditoria trilha,
-                          JdbcTemplate jdbc) {
+                          JdbcTemplate jdbc,
+                          PessoasDaFamilia pessoas,
+                          IncomeService receitas) {
         this.repositorio = repositorio;
         this.categorias = categorias;
         this.memoriaDeProdutos = memoriaDeProdutos;
@@ -77,6 +81,8 @@ public class ExpenseService {
         this.divisao = divisao;
         this.trilha = trilha;
         this.jdbc = jdbc;
+        this.pessoas = pessoas;
+        this.receitas = receitas;
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +116,7 @@ public class ExpenseService {
 
         // A conta precisa ser da familia: o filtro do tenant faz o findById nao achar a dos outros.
         PaymentAccount conta = pedido.contaId() == null ? null : contas.findById(pedido.contaId())
-                .orElseThrow(() -> new NotFoundException("Conta ou cartao nao encontrado."));
+                .orElseThrow(() -> new NotFoundException("Conta ou cartão não encontrado."));
         // Sem escolha, o gasto segue a conta: o cartao do casal compartilha o que passa nele.
         boolean compartilhado = pedido.compartilhado() != null ? pedido.compartilhado()
                 : conta != null && conta.isShared();
@@ -127,8 +133,9 @@ public class ExpenseService {
 
         List<Expense> salvos = repositorio.saveAll(gastos);
         if (pedido.dividirCom() != null) {
-            divisao.dividir(salvos, pedido.dividirCom().stream()
-                    .filter(Objects::nonNull).distinct().toList());
+            List<UUID> comQuem = pedido.dividirCom().stream().filter(Objects::nonNull).distinct().toList();
+            pessoas.exigirDaFamilia(comQuem);
+            divisao.dividir(salvos, comQuem);
         }
         // ponytail: parcela nao entra na memoria de precos (o valor seria o da parcela, nao o do produto).
         if (parcelas == 1) {
@@ -211,7 +218,8 @@ public class ExpenseService {
         Set<String> jaImportadas = new HashSet<>(contaId == null ? repositorio.idsExternosJaImportados(ids)
                 : repositorio.idsExternosJaImportadosNaConta(ids, contaId));
         List<CategoryRule> regrasDaFamilia = regras.carregar();
-        return linhas.stream().map(l -> new LinhaDaPrevia(l.data(), l.descricao(), l.valor(), l.idExterno(),
+        // Linha de valor zero (tarifa estornada, ajuste) nao e gasto: sai da previa sem derrubar o extrato.
+        return linhas.stream().filter(l -> l.valor().signum() > 0).map(l -> new LinhaDaPrevia(l.data(), l.descricao(), l.valor(), l.idExterno(),
                 categoriaDe(new ExpenseItemRequest(l.descricao(), null, l.valor(), null), "", ORIGEM_EXTRATO,
                         regrasDaFamilia),
                 jaImportadas.contains(l.idExterno()))).toList();
@@ -226,7 +234,7 @@ public class ExpenseService {
     @Transactional
     public int importar(List<LinhaImportada> linhas, UUID contaId, UUID usuarioId) {
         PaymentAccount conta = contaId == null ? null : contas.findById(contaId)
-                .orElseThrow(() -> new NotFoundException("Conta ou cartao nao encontrado."));
+                .orElseThrow(() -> new NotFoundException("Conta ou cartão não encontrado."));
         boolean compartilhado = conta != null && conta.isShared();
         List<CategoryRule> regrasDaFamilia = regras.carregar();
         for (LinhaImportada l : linhas) {
@@ -249,7 +257,8 @@ public class ExpenseService {
         Set<String> jaImportadas = new HashSet<>(contaId == null ? repositorio.idsExternosJaImportadosSemConta(ids)
                 : repositorio.idsExternosJaImportadosNaConta(ids, contaId));
         UUID lote = UUID.randomUUID();
-        List<LinhaImportada> novas = linhas.stream().filter(l -> jaImportadas.add(l.idExterno())).toList();
+        List<LinhaImportada> novas = linhas.stream()
+                .filter(l -> l.valor().signum() > 0 && jaImportadas.add(l.idExterno())).toList();
         List<Expense> gastos = novas.stream().flatMap(l -> {
             ExpenseItemRequest item = new ExpenseItemRequest(l.descricao(), l.categoria(), l.valor(), null);
             // A categoria escolhida na previa vale como escolha manual.
@@ -340,6 +349,9 @@ public class ExpenseService {
                 categorias.normalizar(pedido.categoria()),
                 pedido.valor()
         );
+        if (pedido.data() != null) {
+            gasto.mudarData(pedido.data());
+        }
         if (valorMudou) {
             divisao.redividir(gasto);
         }
@@ -366,6 +378,25 @@ public class ExpenseService {
         log.info("Gasto apagado: id={} parcelas={}", id, apagar.size());
     }
 
+    /**
+     * Gasto lancado por engano no lugar de receita: vira receita com a mesma data, descricao,
+     * valor e compartilhamento, tudo numa transacao so (D-199). Parcelado nao vira: cada
+     * parcela e um gasto, e a receita nao tem parcelas.
+     */
+    @Transactional
+    public Income virarReceita(UUID id, CurrentUser usuario) {
+        Expense gasto = paraMudar(id, usuario);
+        if (gasto.getInstallmentCount() != null) {
+            throw new BusinessException("Gasto parcelado não vira receita. Apague as parcelas e lance a receita.");
+        }
+        Income receita = receitas.criar(gasto.getExpenseDate(), gasto.getItem(), gasto.getCategory(),
+                gasto.getAmount(), gasto.getUserId(), gasto.isShared());
+        repositorio.delete(gasto);
+        trilha.apagou("gasto", id, Resumos.gasto(gasto));
+        log.info("Gasto virou receita: gasto={} receita={}", id, receita.getId());
+        return receita;
+    }
+
     /** Remocao silenciosa, usada quando uma nota vinculada e apagada. */
     @Transactional
     public void excluirSeExistir(UUID id) {
@@ -379,7 +410,7 @@ public class ExpenseService {
 
     private Expense buscar(UUID id) {
         return repositorio.findById(id)
-                .orElseThrow(() -> new NotFoundException("Gasto nao encontrado."));
+                .orElseThrow(() -> new NotFoundException("Gasto não encontrado."));
     }
 
     /** Gasto dividido ou compartilhado aparece para os outros, mas so quem lancou apaga. */

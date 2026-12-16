@@ -68,17 +68,17 @@ actor TransporteDeDemonstracao: Transporte {
         func noMes(_ antes: Int) -> String { dia(min(antes, diaDoMes - 1)) }
 
         gastos = [
-            Self.gasto("Mercado da semana", "Mercado", 312.47, noMes(0), "Pão de Açúcar", conta: DadosDaDemonstracao.cartao),
-            Self.gasto("Uber para o trabalho", "Transporte", 23.90, noMes(1), "Uber", conta: DadosDaDemonstracao.banco),
+            Self.gasto("Mercado da semana", "Mercado", 312.47, noMes(0), "Mercado do bairro", conta: DadosDaDemonstracao.cartao),
+            Self.gasto("Corrida para o trabalho", "Transporte", 23.90, noMes(1), "Corrida por app", conta: DadosDaDemonstracao.banco),
             Self.gasto("Almoço", "Alimentação", 42.00, noMes(1), "Restaurante da esquina", conta: DadosDaDemonstracao.banco),
-            Self.gasto("Conta de luz", "Casa", 189.32, noMes(3), "Enel", conta: DadosDaDemonstracao.banco,
+            Self.gasto("Conta de luz", "Casa", 189.32, noMes(3), "Companhia de luz", conta: DadosDaDemonstracao.banco,
                        compartilhado: true),
-            Self.gasto("Cinema", "Lazer", 64.00, noMes(5), "Cinemark", conta: DadosDaDemonstracao.cartao,
+            Self.gasto("Cinema", "Lazer", 64.00, noMes(5), "Cinema do shopping", conta: DadosDaDemonstracao.cartao,
                        usuario: DadosDaDemonstracao.parceira, compartilhado: true),
-            Self.gasto("Farmácia", "Saúde", 37.80, noMes(6), "Drogasil"),
-            Self.gasto("Fone de ouvido", "Lazer", 149.90, noMes(7), "Fnac", conta: DadosDaDemonstracao.cartao,
+            Self.gasto("Farmácia", "Saúde", 37.80, noMes(6), "Farmácia da praça"),
+            Self.gasto("Fone de ouvido", "Lazer", 149.90, noMes(7), "Loja de eletrônicos", conta: DadosDaDemonstracao.cartao,
                        parcela: (2, 6)),
-            Self.gasto("Gasolina", "Transporte", 220.00, noMes(8), "Posto Shell", conta: DadosDaDemonstracao.cartao),
+            Self.gasto("Gasolina", "Transporte", 220.00, noMes(8), "Posto da avenida", conta: DadosDaDemonstracao.cartao),
         ]
     }
 
@@ -108,7 +108,8 @@ actor TransporteDeDemonstracao: Transporte {
             "item": item,
             "categoria": categoria,
             "valor": valor,
-            "tipo": "Variavel",
+            // A conta da casa e fixa: a projecao do mes (D-190) a conta uma vez.
+            "tipo": categoria == "Casa" ? "Fixo" : "Variavel",
             "origem": "Manual",
             "usuario": usuario ?? Self.usuarioPadrao["id"] as Any,
             "registradoEm": ISO8601DateFormatter().string(from: Date()),
@@ -121,9 +122,9 @@ actor TransporteDeDemonstracao: Transporte {
     nonisolated(unsafe) private static let usuarioPadrao: [String: Any] = [
         "id": "8a5c2f0e-0000-4000-8000-000000000001",
         "email": "demo@piggu.app",
-        "nome": "Pessoa de Demonstração",
-        "primeiroNome": "Pessoa",
-        "apelido": "Pessoa",
+        "nome": "Ana Lima",
+        "primeiroNome": "Ana",
+        "apelido": "Ana",
         "foto": NSNull(),
         "role": "TITULAR",
         "ativo": true,
@@ -172,6 +173,10 @@ actor TransporteDeDemonstracao: Transporte {
             }
         }
 
+        if let recusa = Self.recusa(metodo, caminho, corpo) {
+            return responder(url, 400, erro(recusa, codigo: "VALIDACAO"))
+        }
+
         switch (metodo, caminho) {
         case ("POST", "/auth/entrar"):
             logado = true
@@ -196,6 +201,9 @@ actor TransporteDeDemonstracao: Transporte {
             return corpo["token"] as? String == "vencido"
                 ? responder(url, 422, erro("Este link venceu ou ja foi usado. Peca outro em \"Esqueci minha senha\".",
                                            codigo: "LINK_INVALIDO"))
+                // Como o backend: o link vale, mas a senha fraca e recusada.
+                : (corpo["novaSenha"] as? String ?? "").count < 8
+                ? responder(url, 422, erro("A senha precisa de pelo menos 8 caracteres.", codigo: "VALIDACAO"))
                 : responder(url, 204, nil)
         case ("POST", "/auth/confirmar-email"):
             guard corpo["token"] as? String != "vencido" else {
@@ -339,10 +347,20 @@ actor TransporteDeDemonstracao: Transporte {
             let partes = caminho.split(separator: "/").map(String.init)
             if metodo == "PUT", partes.count == 2, partes[0] == "expenses",
                let indice = gastos.firstIndex(where: { $0["id"] as? String == partes[1] }) {
-                for chave in ["item", "categoria", "valor", "compartilhado"] where corpo[chave] != nil {
+                for chave in ["item", "categoria", "valor", "compartilhado", "data"] where corpo[chave] != nil {
                     gastos[indice][chave] = corpo[chave]
                 }
                 return responder(url, 200, gastos[indice])
+            }
+            if metodo == "POST", partes.count == 3, partes[0] == "expenses", partes[2] == "virar-receita",
+               let gasto = gastos.first(where: { $0["id"] as? String == partes[1] }) {
+                let receita: [String: Any] = ["id": DadosDaDemonstracao.novoId(), "data": gasto["data"] ?? "",
+                                              "descricao": gasto["item"] ?? "", "categoria": "Outros",
+                                              "valor": gasto["valor"] ?? 0, "usuario": usuario["id"] ?? "",
+                                              "compartilhado": gasto["compartilhado"] ?? false]
+                dados.receitas.append(receita)
+                gastos.removeAll { $0["id"] as? String == partes[1] }
+                return responder(url, 201, receita)
             }
             if metodo == "DELETE", partes.count == 2, partes[0] == "expenses" {
                 gastos.removeAll { $0["id"] as? String == partes[1] }
@@ -390,12 +408,44 @@ actor TransporteDeDemonstracao: Transporte {
             "premium": ["Tudo do gratuito", "Orçamento por categoria, com alerta em 80% e 100%",
                         "Relatório do ano com gráficos", "Leitura de nota fiscal pela foto sem limite",
                         "Mural de fotos", "Vários cofrinhos por objetivo, cada um com prazo e quanto guardar por mês",
-                        "Assistente de IA que responde sobre os seus gastos"],
+                        "Assistente de IA que responde sobre os seus gastos", "Sem anúncios nos apps"],
             "planoFamilia": false,
             "planoCasal": false,
             "voceAssinou": premium && titular,
             "casaTemAssinatura": premium,
         ]
+    }
+
+    /// Recusa o que o backend recusa (D-189): valor fora de 0,01 a teto e data fora de
+    /// 01/01/2000 a hoje + 2 anos, com as mesmas mensagens.
+    static func recusa(_ metodo: String, _ caminho: String, _ corpo: [String: Any], hoje: Date = Date()) -> String? {
+        let partes = caminho.split(separator: "/")
+        let teto: Decimal
+        var valores: [Any?]
+        switch (metodo, caminho) {
+        case ("POST", "/expenses"):
+            teto = Limites.gasto
+            valores = (corpo["itens"] as? [[String: Any]] ?? []).map { $0["valor"] }
+        case ("PUT", _) where partes.count == 2 && partes[0] == "expenses":
+            teto = Limites.gasto
+            valores = corpo["valor"] == nil ? [] : [corpo["valor"]]
+        case ("POST", "/incomes"), ("POST", "/incomes/receivables"), ("POST", "/piggy-bank/deposits"):
+            teto = Limites.receita
+            valores = [corpo["valor"]]
+        default:
+            return nil
+        }
+        for valor in valores {
+            let numero = (valor as? NSNumber).map { Decimal(string: $0.stringValue) ?? 0 }
+            if let problema = Limites.problema(numero, maximo: teto) { return problema }
+        }
+        if let data = corpo["data"] as? String {
+            let fim = Formatos.dia(Calendar.current.date(byAdding: .year, value: 2, to: hoje) ?? hoje)
+            if data < "2000-01-01" || data > fim {
+                return String(localized: "Confira a data: use uma data entre 2000 e \(String(fim.prefix(4))).")
+            }
+        }
+        return nil
     }
 
     private func erro(_ mensagem: String, codigo: String = "DEMO") -> [String: Any] {
@@ -436,6 +486,14 @@ actor TransporteDeDemonstracao: Transporte {
         let receitas = dados.receitas.filter { ($0["data"] as? String)?.hasPrefix(mes) == true }
             .reduce(0.0) { $0 + ($1["valor"] as? Double ?? 0) }
         let anterior = total > 0 ? 1480.0 : 0
+        // A projecao do contrato (D-190): os fixos uma vez, os variaveis pelo ritmo do mes.
+        let corrente = mes == Formatos.mes(Date())
+        let fixos = doMes.filter { $0["tipo"] as? String == "Fixo" }.reduce(0.0) { $0 + ($1["valor"] as? Double ?? 0) }
+        let calendario = Calendar.current
+        let dia = Double(calendario.component(.day, from: Date()))
+        let dias = Double(calendario.range(of: .day, in: .month, for: Date())?.count ?? 30)
+        let projecao = fixos + (total - fixos) / dia * dias
+        let ateOMesmoDia = anterior * dia / 31
         return [
             "mes": mes,
             "receitas": receitas,
@@ -444,7 +502,11 @@ actor TransporteDeDemonstracao: Transporte {
             "taxaDePoupanca": receitas > 0 ? ((receitas - total) / receitas * 1000).rounded() / 10 : NSNull(),
             "gastosMesAnterior": anterior,
             "variacao": anterior > 0 ? ((total - anterior) / anterior * 1000).rounded() / 10 : NSNull(),
-            "projecaoDeGastos": mes == Formatos.mes(Date()) ? total * 1.6 : NSNull(),
+            "projecaoDeGastos": corrente ? (projecao * 100).rounded() / 100 : NSNull(),
+            "gastosFixos": fixos,
+            "gastosAteMesmoDiaAnterior": corrente ? (ateOMesmoDia * 100).rounded() / 100 : NSNull(),
+            "variacaoAteMesmoDia": corrente && ateOMesmoDia > 0
+                ? ((total - ateOMesmoDia) / ateOMesmoDia * 1000).rounded() / 10 : NSNull(),
             "porCategoria": porCategoria
                 .sorted { $0.value > $1.value }
                 .map { ["categoria": $0.key, "total": $0.value, "anterior": $0.value * 0.9] },
