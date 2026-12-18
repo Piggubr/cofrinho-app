@@ -50,6 +50,21 @@ export class Incomes {
   protected readonly dataAReceber = signal(hojeIso());
   protected readonly faltouNoAReceber = signal<'quem' | 'valor' | null>(null);
 
+  /** A receita aberta para editar na propria linha, como o gasto. */
+  protected readonly emEdicao = signal<string | null>(null);
+  protected readonly descricaoEditada = signal('');
+  protected readonly categoriaEditada = signal('');
+  protected readonly valorEditado = signal<number | null>(null);
+  protected readonly dataEditada = signal('');
+  protected readonly compartilhadaEditada = signal(false);
+  protected readonly categorias = signal<string[]>([]);
+  /** A escolhida entra na lista enquanto as categorias nao chegam. */
+  protected readonly opcoesDeCategoria = computed(() =>
+    this.categorias().includes(this.categoriaEditada())
+      ? this.categorias()
+      : [this.categoriaEditada(), ...this.categorias()],
+  );
+
   protected readonly rotuloDoMes = computed(() => mesPorExtenso(this.mesAtual()));
   protected readonly total = computed(() => this.receitas().reduce((soma, r) => soma + r.valor, 0));
 
@@ -90,6 +105,71 @@ export class Incomes {
       next: () => this.carregar(),
       error: (falha) => this.erro.set(mensagemDeErro(falha)),
     });
+  }
+
+  protected abrirEdicao(receita: Receita): void {
+    this.emEdicao.set(receita.id);
+    this.descricaoEditada.set(receita.descricao);
+    this.categoriaEditada.set(receita.categoria);
+    this.valorEditado.set(receita.valor);
+    this.dataEditada.set(receita.data);
+    this.compartilhadaEditada.set(receita.compartilhado ?? false);
+    // Só quem edita precisa da lista: a escolhida aparece enquanto ela não chega.
+    if (!this.categorias().length) {
+      this.finance.categoriasDeReceita().subscribe({ next: (lista) => this.categorias.set(lista), error: () => {} });
+    }
+  }
+
+  protected cancelarEdicao(): void {
+    this.emEdicao.set(null);
+  }
+
+  /** Do compartilhado, so quem lancou decide. */
+  protected podeCompartilhar(receita: Receita): boolean {
+    return receita.usuario === this.eu() && this.pessoas.temCompanhia();
+  }
+
+  protected salvarEdicao(receita: Receita): void {
+    const descricao = this.descricaoEditada().trim();
+    const valor = this.valorEditado();
+    if (!descricao) {
+      this.erro.set($localize`Digite a descrição da receita.`);
+      return;
+    }
+    const erroNoValor = erroDeValor(valor, TETO_DE_ENTRADA);
+    if (erroNoValor) {
+      this.erro.set(erroNoValor);
+      return;
+    }
+    const erroNaData = erroDeData(this.dataEditada());
+    if (erroNaData) {
+      this.erro.set(erroNaData);
+      return;
+    }
+    // Só a data trocada pergunta: a receita antiga que já estava lá não.
+    if (this.dataEditada() !== receita.data && !confirmarData(this.dataEditada(), hojeIso())) {
+      return;
+    }
+    this.salvando.set(true);
+    this.erro.set('');
+    this.finance
+      .editarReceita(
+        receita.id,
+        { data: this.dataEditada(), descricao, categoria: this.categoriaEditada(), valor: valor! },
+        this.podeCompartilhar(receita) ? this.compartilhadaEditada() : undefined,
+      )
+      .subscribe({
+        next: () => {
+          this.emEdicao.set(null);
+          this.salvando.set(false);
+          this.aviso.set($localize`Receita salva.`);
+          this.carregar();
+        },
+        error: (falha) => {
+          this.erro.set(mensagemDeErro(falha));
+          this.salvando.set(false);
+        },
+      });
   }
 
   protected pararDeRepetir(fixa: ContaFixa): void {

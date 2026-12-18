@@ -165,6 +165,10 @@ extension ClienteDaAPI {
         let _: Receita = try await post("/incomes", corpo: receita)
     }
 
+    func editarReceita(_ id: String, _ edicao: EdicaoDeReceita) async throws {
+        let _: Receita = try await put("/incomes/\(id)", corpo: edicao)
+    }
+
     func excluirReceita(_ id: String) async throws {
         try await delete("/incomes/\(id)")
     }
