@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Editar uma receita do mes (D-206): descricao, categoria, valor, data e, para quem lancou, se e
+/// Editar uma receita do mes (D-207): descricao, categoria, valor, data e, para quem lancou, se e
 /// compartilhada. A que entra todo mes nao muda aqui: so esta, deste mes.
 struct EditarReceitaView: View {
     let receita: Receita

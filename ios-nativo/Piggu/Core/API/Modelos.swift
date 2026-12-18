@@ -258,7 +258,7 @@ struct Receita: Codable, Identifiable, Equatable, Sendable {
     let compartilhado: Bool?
 }
 
-/// Corpo de PUT /incomes/{id} (D-206). `compartilhado` ausente fica como esta (so quem lancou muda).
+/// Corpo de PUT /incomes/{id} (D-207). `compartilhado` ausente fica como esta (so quem lancou muda).
 struct EdicaoDeReceita: Codable, Sendable {
     let data: String
     let descricao: String

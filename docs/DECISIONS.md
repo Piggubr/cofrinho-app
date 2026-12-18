@@ -2166,7 +2166,7 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Consequências: um Arquivo para o TestFlight sem os ids reais sai sem anúncio, e ninguém percebe pelo build: antes de enviar a versão com anúncios, conferir o `Piggu.xcconfig`. O SDK traz o próprio manifesto de privacidade, que o Xcode junta ao do app; o formulário de privacidade da App Store precisa declarar a AdMob (Tarefa 6). Os testes rodam no CI; a verificação no simulador e no iPad (conta gratuita, Premium, modo avião, demo, fonte grande, iPad redimensionado) e os prints ficam para a revisão, porque o ambiente que fez o PR não tem Xcode.
 - Onde ver: `ios-nativo/Piggu/Core/Auth/Conta.swift`, `ios-nativo/PigguTests/AnunciosTests.swift`, `ios-nativo/Piggu/Telas/Componentes/BannerDeAnuncio.swift`, `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/Piggu/Info.plist`, `ios-nativo/Config/Piggu.xcconfig`, `ios-nativo/Piggu.xcodeproj/project.pbxproj`
 
-## D-206: Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola
+## D-207: Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola
 - Data: 18/12/2026
 - Situação: Valendo
 - Decidido por: o Dudu pediu a correção da edição no Android e a edição de receita nos três apps; o como, o assistente, dentro da autonomia recebida
