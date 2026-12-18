@@ -195,6 +195,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-201](#d-201-gateway-recusa-com-426-o-app-abaixo-da-versão-mínima-e-o-ios-mostra-a-tela-de-atualizar) | Gateway recusa com 426 o app abaixo da versão mínima, e o iOS mostra a tela de atualizar | Valendo |
 | [D-202](#d-202-banner-do-plano-gratuito-no-android-release-sem-ids-da-admob-sai-sem-banner) | Banner do plano gratuito no Android; release sem ids da AdMob sai sem banner | Valendo |
 | [D-203](#d-203-banner-do-plano-gratuito-no-ios-release-sem-id-do-banner-sai-sem-banner) | Banner do plano gratuito no iOS; Release sem id do banner sai sem banner | Valendo |
+| [D-207](#d-207-editar-receita-no-site-no-ios-e-no-android-a-folha-de-editar-gasto-do-android-rola) | Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola | Valendo |
 
 ---
 
