@@ -25,6 +25,7 @@ struct ReceitasView: View {
     @State private var lancando = false
     @State private var guardandoAReceber = false
     @State private var apagando: Receita?
+    @State private var editando: Receita?
     @State private var parando: ContaFixa?
     @State private var apagandoAReceber: AReceber?
 
@@ -81,6 +82,13 @@ struct ReceitasView: View {
                     aviso = mensagem
                     // Mostra o mes em que a receita entrou.
                     mes = data
+                    aoMudar()
+                }
+            }
+            .sheet(item: $editando) { receita in
+                EditarReceitaView(receita: receita, podeCompartilhar: receita.usuario == eu && membros.count > 1) {
+                    erro = nil
+                    aviso = String(localized: "Receita salva.")
                     aoMudar()
                 }
             }
@@ -190,15 +198,21 @@ struct ReceitasView: View {
                             acao: ("Lançar uma receita", { lancando = true }))
             }
             ForEach(receitas) { receita in
-                LinhaDoCartao(titulo: receita.descricao, detalhe: detalhe(receita)) {
-                    Text(Formatos.moeda(receita.valor)).font(.sora(.body, peso: .semibold)).monospacedDigit()
+                Button { editando = receita } label: {
+                    LinhaDoCartao(titulo: receita.descricao, detalhe: detalhe(receita)) {
+                        Text(Formatos.moeda(receita.valor)).font(.sora(.body, peso: .semibold)).monospacedDigit()
+                    }
                 }
+                .buttonStyle(.plain)
                 .swipeActions {
                     if receita.compartilhado != true || receita.usuario == eu {
                         Button(role: .destructive) { apagando = receita } label: { Label("Apagar", systemImage: "trash") }
                     }
+                    Button { editando = receita } label: { Label("Editar", systemImage: "pencil") }
+                        .tint(paleta.primaria)
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityHint("Toque para editar")
             }
         } header: {
             HStack {

@@ -113,6 +113,40 @@ describe('Incomes: acoes', () => {
     expect(pagina.textContent).toContain('Nenhuma receita neste mês');
   });
 
+  it('edita a receita na linha, confere a descricao e recarrega o mes', () => {
+    const tela = abrir();
+    const pagina: HTMLElement = tela.nativeElement;
+
+    clicar(pagina, 'Editar');
+    http.expectOne('/api/incomes/categories').flush(['Salário', 'Freela']);
+    tela.detectChanges();
+    digitar(pagina, '#edDescr1', '  ');
+    tela.detectChanges();
+    clicar(pagina, 'Salvar');
+    tela.detectChanges();
+    expect(pagina.textContent).toContain('Digite a descrição da receita.');
+
+    digitar(pagina, '#edDescr1', 'Salário de outubro');
+    digitar(pagina, '#edValr1', '3500');
+    tela.detectChanges();
+    clicar(pagina, 'Salvar');
+
+    const put = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/incomes/r1');
+    // Sem mais ninguém na casa, o compartilhado não vai.
+    expect(put.request.body).toEqual({
+      data: '2026-10-05',
+      descricao: 'Salário de outubro',
+      categoria: 'Salário',
+      valor: 3500,
+    });
+    put.flush({ ...receita, descricao: 'Salário de outubro', valor: 3500 });
+    responderLista([{ ...receita, descricao: 'Salário de outubro', valor: 3500 }], [], []);
+    tela.detectChanges();
+    expect(pagina.textContent).toContain('Receita salva.');
+    expect(pagina.textContent).toContain('Salário de outubro');
+    expect(pagina.querySelector('#edDescr1')).toBeNull();
+  });
+
   it('desistir de apagar nao chama a API; erro ao apagar aparece', () => {
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const tela = abrir();

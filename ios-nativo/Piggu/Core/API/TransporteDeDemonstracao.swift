@@ -407,6 +407,9 @@ actor TransporteDeDemonstracao: Transporte {
         case ("PUT", _) where partes.count == 2 && partes[0] == "expenses":
             teto = Limites.gasto
             valores = corpo["valor"] == nil ? [] : [corpo["valor"]]
+        case ("PUT", _) where partes.count == 2 && partes[0] == "incomes":
+            teto = Limites.receita
+            valores = [corpo["valor"]]
         case ("POST", "/incomes"), ("POST", "/incomes/receivables"), ("POST", "/piggy-bank/deposits"):
             teto = Limites.receita
             valores = [corpo["valor"]]
