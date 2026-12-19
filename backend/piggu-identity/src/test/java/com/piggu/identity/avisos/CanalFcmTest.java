@@ -54,7 +54,7 @@ class CanalFcmTest {
         when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn((HttpResponse) token, enviado, naoExiste, invalido, projetoErrado);
 
-        CanalFcm canal = new CanalFcm(new AvisosProperties(null, null, new AvisosProperties.Fcm(contaDeServico(par))),
+        CanalFcm canal = new CanalFcm(new AvisosProperties(null, null, new AvisosProperties.Fcm(contaDeServico(par)), null),
                 JSON, http, Clock.systemUTC());
 
         assertThat(canal.ligado()).isTrue();
@@ -89,13 +89,13 @@ class CanalFcmTest {
     @Test
     @DisplayName("sem a conta de servico o canal fica desligado")
     void desligadoSemCredenciais() {
-        assertThat(new CanalFcm(new AvisosProperties(null, null, null), JSON).ligado()).isFalse();
+        assertThat(new CanalFcm(new AvisosProperties(null, null, null, null), JSON).ligado()).isFalse();
     }
 
     @Test
     @DisplayName("conta de servico que nao e o JSON do Google falha sem derrubar o lembrete")
     void contaInvalidaFalha() {
-        CanalFcm canal = new CanalFcm(new AvisosProperties(null, null, new AvisosProperties.Fcm("{\"private_key\":\"x\"}")),
+        CanalFcm canal = new CanalFcm(new AvisosProperties(null, null, new AvisosProperties.Fcm("{\"private_key\":\"x\"}"), null),
                 JSON, mock(HttpClient.class), Clock.systemUTC());
         assertThat(canal.enviar("tokenA", MENSAGEM)).isEqualTo(CanalDePush.Resultado.FALHOU);
     }

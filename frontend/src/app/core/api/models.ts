@@ -25,7 +25,8 @@ export interface Usuario {
   permissoes: Record<string, unknown>;
   preferencias: Preferencias;
   /** Avisos fora do app; ausente em conta antiga da demo. */
-  avisos?: { email: boolean; push: boolean };
+  /** whatsapp: numero ligado ao WhatsApp do Piggu (D-206); ausente em servidor antigo. */
+  avisos?: { email: boolean; push: boolean; whatsapp?: boolean };
   plano: Plano;
   /** Ate quando o Premium (da familia) vale; nulo no gratuito. */
   premiumAte: string | null;

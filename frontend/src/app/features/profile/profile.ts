@@ -104,6 +104,7 @@ export class Profile {
   protected readonly avisoPorEmail = signal(this.auth.usuario()?.avisos?.email ?? false);
   protected readonly avisoNoCelular = signal(this.auth.usuario()?.avisos?.push ?? false);
   protected readonly salvandoAvisos = signal(false);
+  protected readonly codigoDoWhatsapp = signal<{ codigo: string; link: string } | null>(null);
   protected readonly pessoas = inject(PessoasDaFamilia);
   protected readonly mostrarTudoAoParceiro = signal(
     this.auth.usuario()?.compartilhamento?.mostraTudoAoParceiro ?? false,
@@ -374,6 +375,35 @@ export class Profile {
         this.erro.set(mensagemDeErro(falha));
         this.salvandoAvisos.set(false);
       },
+    });
+  }
+
+  /** O numero so liga quando a pessoa manda o codigo do proprio WhatsApp; "Ja mandei" confere. */
+  protected ligarWhatsapp(): void {
+    this.erro.set('');
+    this.users.ligarWhatsapp().subscribe({
+      next: (codigo) => this.codigoDoWhatsapp.set(codigo),
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
+    });
+  }
+
+  protected desligarWhatsapp(): void {
+    this.erro.set('');
+    this.users.desligarWhatsapp().subscribe({
+      next: () => this.recarregarPerfil(),
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
+    });
+  }
+
+  protected recarregarPerfil(): void {
+    this.users.meuPerfil().subscribe({
+      next: (usuario) => {
+        this.auth.atualizarUsuario(usuario);
+        if (usuario.avisos?.whatsapp) {
+          this.codigoDoWhatsapp.set(null);
+        }
+      },
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
     });
   }
 
