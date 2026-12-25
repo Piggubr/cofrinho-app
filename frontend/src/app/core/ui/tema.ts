@@ -1,5 +1,6 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
+import { CHAVE_DOS_ENFEITES } from './enfeites';
 
 export type IdDoTema =
   | 'chiclete'
@@ -206,6 +207,14 @@ function lerModoSalvo(): ModoDeAparencia {
   }
 }
 
+function lerEnfeitesSalvo(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_DOS_ENFEITES) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 /** Fundo preto (#000) no modo escuro, so neste aparelho; o styles.scss le o data-fundo-preto. */
 const CHAVE_DO_FUNDO_PRETO = 'piggu_fundo_preto';
 
@@ -285,6 +294,8 @@ export class Temas {
   readonly atual = signal<Tema>(lerTemaSalvo());
   readonly modo = signal<ModoDeAparencia>(lerModoSalvo());
   readonly fundoPreto = signal(lerFundoPretoSalvo());
+  /** Enfeites de fim de ano (D-208): ligados ate a pessoa desligar, so neste aparelho. */
+  readonly enfeites = signal(lerEnfeitesSalvo());
 
   constructor() {
     effect(() => {
@@ -324,6 +335,15 @@ export class Temas {
     aplicar(this.atual(), this.modo(), ligado);
     try {
       localStorage.setItem(CHAVE_DO_FUNDO_PRETO, ligado ? '1' : '0');
+    } catch {
+      // Sem armazenamento (aba privada): vale ate fechar a aba.
+    }
+  }
+
+  escolherEnfeites(ligado: boolean): void {
+    this.enfeites.set(ligado);
+    try {
+      localStorage.setItem(CHAVE_DOS_ENFEITES, ligado ? '1' : '0');
     } catch {
       // Sem armazenamento (aba privada): vale ate fechar a aba.
     }

@@ -4,7 +4,9 @@
 <div class="moldura">
   <header class="cabecalho" [class.tela-interna]="telaInterna()" [class.com-faixa]="modoDemo">
     <a i18n-aria-label routerLink="/painel" class="marca" aria-label="Piggu" (click)="fecharMenu()">
-      <span class="marca-simbolo"><app-icone nome="cofrinho" [tamanho]="18" [traco]="2" /></span>
+      <span class="marca-simbolo"
+        ><app-icone nome="cofrinho" [tamanho]="18" [traco]="2" /><app-chapeu-da-marca
+      /></span>
       <strong i18n>Piggu</strong>
     </a>
 
@@ -91,7 +93,9 @@
     >
       <span class="menu-alca" aria-hidden="true"></span>
       <a routerLink="/painel" class="marca" (click)="fecharMenu()">
-        <span class="marca-simbolo"><app-icone nome="cofrinho" [tamanho]="18" [traco]="2" /></span>
+        <span class="marca-simbolo"
+        ><app-icone nome="cofrinho" [tamanho]="18" [traco]="2" /><app-chapeu-da-marca
+      /></span>
         <strong i18n>Piggu</strong>
       </a>
       <strong i18n class="menu-titulo">Todas as telas</strong>
@@ -213,6 +217,8 @@
   @if (avisoDoLancamento()) {
     <p class="aviso-do-lancamento" role="status">{{ avisoDoLancamento() }}</p>
   }
+
+  <app-enfeites-na-tela />
 
   @if (tutorial.aberto()) {
     <app-tutorial (lancar)="abrirLancamento()" />
