@@ -176,6 +176,25 @@ const CASOS: Caso[] = [
     '/incomes',
     { mes: '2026-10' },
   ],
+  [
+    'editar receita',
+    (s) =>
+      s.finance.editarReceita(
+        'r1',
+        { data: '2026-10-05', descricao: 'Salário', categoria: 'Salário', valor: 5000 },
+        true,
+      ),
+    'PUT',
+    '/incomes/r1',
+    {},
+    {
+      data: '2026-10-05',
+      descricao: 'Salário',
+      categoria: 'Salário',
+      valor: 5000,
+      compartilhado: true,
+    },
+  ],
   ['apagar receita', (s) => s.finance.excluirReceita('r1'), 'DELETE', '/incomes/r1'],
   [
     'criar conta fixa',

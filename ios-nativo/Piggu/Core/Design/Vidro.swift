@@ -86,6 +86,8 @@ struct GrupoDeVidro<Conteudo: View>: View {
 struct BotaoDeLancar: View {
     let gasto: () -> Void
     let receita: () -> Void
+    /// Abre o gasto ja lendo a nota pela camera.
+    let foto: () -> Void
 
     @Environment(\.paleta) private var paleta
 
@@ -116,6 +118,7 @@ struct BotaoDeLancar: View {
     private var opcoes: some View {
         Button(action: gasto) { Label("Lançar gasto", systemImage: "square.and.pencil") }
         Button(action: receita) { Label("Lançar receita", systemImage: "arrow.down.circle") }
+        Button(action: foto) { Label("Foto do recibo", systemImage: "camera") }
     }
 
     private var simbolo: some View {

@@ -17,6 +17,10 @@
     />
   }
   <app-primeiros-passos [temLimite]="temLimite()" [temGasto]="temGasto()" />
+  <!-- Ano Novo (D-208): so leva a algum lugar se o bloco de objetivos estiver no Painel. -->
+  @if (auth.usuario()?.role !== 'MEMBRO' && mostra('objetivos')) {
+    <app-meta-do-ano />
+  }
 
   @if (gastosDoMesPassado().length) {
     <section class="cartao mes-passado" aria-labelledby="titulo-mes-passado">

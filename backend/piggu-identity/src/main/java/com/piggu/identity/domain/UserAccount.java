@@ -114,6 +114,16 @@ public class UserAccount {
     @Column(name = "alerts_by_push", nullable = false)
     private boolean alertsByPush;
 
+    /** Numero do WhatsApp como a Meta manda (5511999998888), provado pelo codigo; nulo desligado. */
+    @Column(name = "whatsapp", length = 20)
+    private String whatsapp;
+
+    @Column(name = "whatsapp_code", length = 12)
+    private String whatsappCode;
+
+    @Column(name = "whatsapp_code_expires_at")
+    private Instant whatsappCodeExpiresAt;
+
     /** Familia a que a conta pertence; o plano e os dados de dominio sao dela. */
     @Column(name = "household_id", nullable = false)
     private UUID householdId;
@@ -557,6 +567,25 @@ public class UserAccount {
     public void escolherAvisos(boolean porEmail, boolean porPush) {
         this.alertsByEmail = porEmail;
         this.alertsByPush = porPush;
+    }
+
+    public void pedirCodigoDoWhatsapp(String codigo, Instant validade) {
+        this.whatsappCode = codigo;
+        this.whatsappCodeExpiresAt = validade;
+    }
+
+    public void ligarWhatsapp(String numero) {
+        this.whatsapp = numero;
+        this.whatsappCode = null;
+        this.whatsappCodeExpiresAt = null;
+    }
+
+    public void desligarWhatsapp() {
+        this.whatsapp = null;
+    }
+
+    public String getWhatsapp() {
+        return whatsapp;
     }
 
     public boolean isAlertsByEmail() {

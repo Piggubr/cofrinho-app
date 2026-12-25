@@ -15,7 +15,7 @@ import java.util.function.BiFunction;
 
 /**
  * Lembrete diario: fatura chegando, orcamento em 80/100% e conta fixa vencendo, por
- * e-mail ou push, para quem ligou o canal no perfil.
+ * e-mail, push ou WhatsApp, para quem ligou o canal no perfil.
  *
  * <p>Como na exclusao em cascata, sem credencial de servico: o identity emite um token
  * de cinco minutos da propria pessoa e pede ao financeiro os avisos de hoje, que vem
@@ -36,11 +36,12 @@ public class LembretesDiarios {
     private final CanalDeEmail email;
     private final CanalDePush push;
     private final CanalFcm fcm;
+    private final CanalWhatsApp whatsapp;
     private final AvisosDoFinanceiro financeiro;
 
     public LembretesDiarios(UserAccountRepository usuarios, FamiliaService familias, TokenService tokens,
                             AvisosEnviados enviados, Aparelhos aparelhos, CanalDeEmail email, CanalDePush push,
-                            CanalFcm fcm, AvisosDoFinanceiro financeiro) {
+                            CanalFcm fcm, CanalWhatsApp whatsapp, AvisosDoFinanceiro financeiro) {
         this.usuarios = usuarios;
         this.familias = familias;
         this.tokens = tokens;
@@ -49,6 +50,7 @@ public class LembretesDiarios {
         this.email = email;
         this.push = push;
         this.fcm = fcm;
+        this.whatsapp = whatsapp;
         this.financeiro = financeiro;
     }
 
@@ -94,6 +96,9 @@ public class LembretesDiarios {
         }
         if (conta.isAlertsByPush() && fcm.ligado()) {
             entregue |= mandarPush(conta, "ANDROID", fcm::enviar, mensagem);
+        }
+        if (conta.getWhatsapp() != null && whatsapp.ligado()) {
+            entregue |= whatsapp.enviar(conta.getWhatsapp(), mensagem);
         }
         if (entregue) {
             enviados.marcar(conta.getId(), novos.stream().map(Aviso::chave).toList());

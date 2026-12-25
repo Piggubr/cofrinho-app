@@ -327,6 +327,16 @@ class PerfilViewModelTest {
     }
 
     @Test
+    fun `os enfeites de fim de ano vem ligados e desligar fica no aparelho`() = runTest {
+        entrar()
+        val perfil = perfil()
+        assertTrue(perfil.pronto().enfeites)
+        perfil.mudarEnfeites(false)
+        perfil.estado.esperar { !it.enfeites }
+        assertFalse(preferencias.enfeites.first())
+    }
+
+    @Test
     fun `trocar a senha manda o refresh deste aparelho para continuar conectado`() = runTest {
         entrar(lembrar = true)
         val refresh = cofre.refresh()

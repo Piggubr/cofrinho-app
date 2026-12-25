@@ -132,6 +132,7 @@ Em produção o banco não fica publicado: tire a linha `ports` do serviço `pos
 | `PIGGU_ASSISTENTE_PERGUNTAS_POR_MES` | perguntas ao assistente de IA por pessoa no mês (padrão 150); o assistente usa a mesma `GEMINI_API_KEY` |
 | `PIGGU_EMAIL_API_KEY`, `PIGGU_EMAIL_REMETENTE` | avisos por e-mail (fatura, orçamento, conta do mês), pela API da Resend; o remetente precisa ser de um domínio verificado lá (ex.: `Piggu <nao-responda@piggu.com.br>`; SPF, DKIM e DMARC em [email-do-dominio.md](email-do-dominio.md)). Também levam o link de confirmar e-mail e o de "esqueci minha senha" |
 | `APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_CHAVE`, `APNS_BUNDLE_ID` | push no iPhone: a chave `.p8` de "Apple Push Notifications service" criada em developer.apple.com (Keys), o Team ID, o Key ID e o bundle do app. `APNS_SANDBOX=true` para o app instalado pelo Xcode |
+| `WHATSAPP_TOKEN`, `WHATSAPP_NUMERO_ID`, `WHATSAPP_NUMERO`, `WHATSAPP_SEGREDO_DO_APP`, `WHATSAPP_TOKEN_DE_VERIFICACAO`, `WHATSAPP_MODELO` | WhatsApp pela Cloud API da Meta (D-206): token permanente do usuário de sistema, Phone number ID, o número do Piggu só com dígitos, App Secret (confere a assinatura do webhook), o token que o painel manda ao cadastrar o webhook (`/api/whatsapp/webhook`, campo `messages`) e o nome do modelo aprovado dos avisos (categoria Utilidade, pt_BR, uma variável no corpo). Token e App Secret são **segredo** |
 | `FCM_CONTA_DE_SERVICO` | push no Android: o JSON da chave da conta de serviço do projeto do Firebase, em uma linha (`jq -c . conta.json`) e entre aspas simples no `.env`. **Segredo.** A conta só precisa do papel "Firebase Cloud Messaging API Admin" |
 
 Nenhuma delas vai para o Git: o `.env` está no `.gitignore` e o `.env.example` só tem
@@ -287,9 +288,14 @@ ignora as migrações novas e sobe normalmente quando elas só acrescentam (tabe
 índice). Migração que apaga ou renomeia coluna precisa ser feita em dois deploys:
 primeiro a versão que para de usar a coluna, depois a que a remove.
 
-**Versões.** Depois de publicar, o job "Versao e notas" cria uma versão em *Releases*
-(`v2026.10.22`, `v2026.10.22.2` se sair outra no mesmo dia) com as notas geradas a partir
-dos PRs que entraram. É o histórico do que foi ao ar e quando.
+**Versões.** Toda subida para produção leva uma versão nova X.Y.Z no arquivo `VERSION`, na
+raiz (D-204). Antes do PR da `develop` (ou do `hotfix/...`) para a `main`, rode na branch
+`bash scripts/subir-versao.sh` (1.0.0 → 1.0.1; `minor` para 1.1.0, `major` para 2.0.0) e
+faça o commit: o script muda o `VERSION`, os poms do backend e o `package.json` do site. O
+check "Versao do projeto" recusa o PR para a `main` se a versão não for maior que a dela.
+Depois de publicar, o job "Versao e notas" cria a versão `vX.Y.Z` em *Releases* com as notas
+geradas a partir dos PRs que entraram. É o histórico do que foi ao ar e quando (as versões
+até 27/11/2026 têm o nome pela data, `v2026.11.27`).
 
 A chave que o Actions usa só consegue rodar esse script (`command=` no
 `authorized_keys`): quem a tivesse não abriria um terminal no servidor, só pediria para
