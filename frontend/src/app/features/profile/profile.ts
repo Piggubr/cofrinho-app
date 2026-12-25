@@ -57,6 +57,7 @@ export class Profile {
   protected readonly modos = MODOS;
   protected readonly modoAtual = this.temasDoApp.modo;
   protected readonly fundoPreto = this.temasDoApp.fundoPreto;
+  protected readonly enfeites = this.temasDoApp.enfeites;
   protected readonly iconesDoApp = inject(IconesDoApp);
   protected readonly icones = ICONES_DO_APP;
   protected readonly iconeAtual = this.iconesDoApp.atual;
@@ -466,6 +467,10 @@ export class Profile {
 
   protected escolherFundoPreto(ligado: boolean): void {
     this.temasDoApp.escolherFundoPreto(ligado);
+  }
+
+  protected escolherEnfeites(ligado: boolean): void {
+    this.temasDoApp.escolherEnfeites(ligado);
   }
 
   protected escolherTema(id: IdDoTema): void {

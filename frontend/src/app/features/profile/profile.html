@@ -328,7 +328,7 @@
   </div>
   <p i18n class="linha-detalhe">
     No automático o Piggu segue o modo claro ou escuro do aparelho. O fundo preto economiza bateria
-    em telas OLED. Vale para este aparelho.
+    em telas OLED. Os enfeites aparecem no Natal e no Ano Novo. Vale para este aparelho.
   </p>
   <div class="alternador modos" role="radiogroup" aria-labelledby="titulo-aparencia">
     @for (modo of modos; track modo.id) {
@@ -351,6 +351,15 @@
       [ngModel]="fundoPreto()"
       [disabled]="modoAtual() === 'claro'"
       (ngModelChange)="escolherFundoPreto($event)"
+    />
+  </label>
+  <label class="caixa linha-chave">
+    <span i18n>Enfeites de fim de ano</span>
+    <input
+      type="checkbox"
+      class="chave"
+      [ngModel]="enfeites()"
+      (ngModelChange)="escolherEnfeites($event)"
     />
   </label>
 </section>

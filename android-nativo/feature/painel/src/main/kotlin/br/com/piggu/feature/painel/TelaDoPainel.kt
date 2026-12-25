@@ -1,6 +1,6 @@
 package br.com.piggu.feature.painel
 
-import br.com.piggu.core.ui.FOLGA_DO_LANCAR
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,18 +9,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,8 +39,9 @@ import br.com.piggu.core.network.ErroDaApi
 import br.com.piggu.core.network.mensagemDeErro
 import br.com.piggu.core.ui.AvisoDeGuardado
 import br.com.piggu.core.ui.ChipsDeVisao
-import br.com.piggu.core.ui.EstadoDeErro
 import br.com.piggu.core.ui.Esqueleto
+import br.com.piggu.core.ui.EstadoDeErro
+import br.com.piggu.core.ui.FOLGA_DO_LANCAR
 import br.com.piggu.core.ui.FalhaAoCarregar
 import br.com.piggu.core.ui.SeletorDeMes
 import br.com.piggu.core.ui.Visao
@@ -48,6 +50,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** O que a tela faz; os padrões vazios servem às capturas. */
 data class EventosDoPainel(
@@ -76,6 +79,8 @@ data class EventosDoPainel(
     val escolherMoeda: (String) -> Unit = {},
     val usarMoeda: () -> Unit = {},
     val pularGuia: () -> Unit = {},
+    val criarMetaDoAno: () -> Unit = {},
+    val fecharMetaDoAno: () -> Unit = {},
     val moverBloco: (IdDoBloco, Int) -> Unit = { _, _ -> },
     val moverBlocoPara: (IdDoBloco, Int) -> Unit = { _, _ -> },
     val alternarBloco: (IdDoBloco) -> Unit = {},
@@ -127,6 +132,8 @@ fun TelaDoPainel(
             escolherMoeda = viewModel::escolherMoeda,
             usarMoeda = viewModel::usarMoeda,
             pularGuia = viewModel::pularGuia,
+            criarMetaDoAno = viewModel::criarMetaDoAno,
+            fecharMetaDoAno = viewModel::fecharMetaDoAno,
             moverBloco = viewModel::moverBloco,
             moverBlocoPara = viewModel::moverBlocoPara,
             alternarBloco = viewModel::alternarBloco,
@@ -166,9 +173,18 @@ fun TelaDoPainel(
     val perguntar: (Pergunta) -> Unit = { pergunta = it }
     val largura = Modifier.widthIn(max = 720.dp).fillMaxWidth()
 
+    val lista = rememberLazyListState()
+    val escopo = rememberCoroutineScope()
+    // "Criar objetivo" do cartão da meta abre o formulário no cartão dos objetivos e rola até ele.
+    val criarMetaDoAno = {
+        eventos.criarMetaDoAno()
+        escopo.launch { indiceDosObjetivos(estado)?.let { lista.animateScrollToItem(it) } }
+        Unit
+    }
     PullToRefreshBox(estado.atualizando, eventos.atualizar, modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = lista,
             // O fim da lista desce além do +, para ele não cobrir o último cartão (BUG-013).
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FOLGA_DO_LANCAR),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -197,6 +213,7 @@ fun TelaDoPainel(
                     // Fixo no topo, e logo abaixo os primeiros passos até a pessoa terminar ou pular (D-164).
                     if (estado.mostraAindaDaParaGastar) item(key = "ainda-da-para-gastar") { CartaoAindaDaParaGastar(estado, abrirTela, largura, eventos.tentarDeNovo) }
                     if (estado.mostraGuia) item(key = "guia") { CartaoDoGuia(estado, eventos, abrirTela, lancarGasto, largura) }
+                    if (estado.mostraMetaDoAno) item(key = "meta-do-ano") { CartaoDaMetaDoAno(estado, criarMetaDoAno, eventos.fecharMetaDoAno, abrirTela, largura) }
                     if (estado.mostraMesPassado) item(key = "mes-passado") { CartaoDoMesPassado(estado, abrirTela, lancarGasto, largura) }
                     items(estado.cartoes, key = { it.id }) { bloco ->
                         Column(largura, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -270,4 +287,12 @@ private fun Cartao(
 private fun quandoFoiGuardado(millis: Long): String {
     val quando = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
     return stringResource(R.string.guardado_quando, dataCurta(quando.toLocalDate().toString()), String.format(Locale.ROOT, "%02d:%02d", quando.hour, quando.minute))
+}
+
+/** A posição do cartão dos objetivos na lista do Painel, contando os itens fixos de cima, na ordem da LazyColumn. */
+internal fun indiceDosObjetivos(estado: EstadoDoPainel): Int? {
+    val carga = estado.carga as? Carga.Pronto ?: return null
+    val posicao = estado.cartoes.indexOf(IdDoBloco.Objetivos).takeIf { it >= 0 } ?: return null
+    val antes = listOf(true, carga.guardadaEm != null, estado.mostraAindaDaParaGastar, estado.mostraGuia, estado.mostraMetaDoAno, estado.mostraMesPassado)
+    return antes.count { it } + posicao
 }

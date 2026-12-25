@@ -138,6 +138,7 @@ data class EventosDoPerfil(
     val escolherModo: (ModoDeCor) -> Unit = {},
     val mudarCoresDoCelular: (Boolean) -> Unit = {},
     val mudarFundoPreto: (Boolean) -> Unit = {},
+    val mudarEnfeites: (Boolean) -> Unit = {},
     val escolherCor: (VarianteDeCor) -> Unit = {},
     val dispensarAvisoDoPadrao: () -> Unit = {},
     val escolherIcone: (IconeDoApp) -> Unit = {},
@@ -246,6 +247,7 @@ fun TelaDoPerfil(
             escolherModo = viewModel::escolherModo,
             mudarCoresDoCelular = viewModel::mudarCoresDoCelular,
             mudarFundoPreto = viewModel::mudarFundoPreto,
+            mudarEnfeites = viewModel::mudarEnfeites,
             escolherCor = viewModel::escolherCor,
             dispensarAvisoDoPadrao = viewModel::dispensarAvisoDoPadrao,
             escolherIcone = viewModel::escolherIcone,
@@ -483,6 +485,7 @@ private fun Aparencia(estado: EstadoDoPerfil, eventos: EventosDoPerfil, coresDoC
             }
         }
         Chave(stringResource(R.string.perfil_fundo_preto), estado.fundoPreto, estado.modo != ModoDeCor.Claro, eventos.mudarFundoPreto)
+        Chave(stringResource(R.string.perfil_enfeites), estado.enfeites, true, eventos.mudarEnfeites)
         if (coresDoCelularDisponiveis) {
             Chave(stringResource(R.string.perfil_cores_do_celular), estado.coresDoCelular, true, eventos.mudarCoresDoCelular)
             Explicacao(stringResource(R.string.perfil_cores_do_celular_explicacao))

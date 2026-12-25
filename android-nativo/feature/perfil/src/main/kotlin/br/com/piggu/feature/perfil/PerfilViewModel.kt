@@ -82,6 +82,8 @@ data class EstadoDoPerfil(
     val modo: ModoDeCor = ModoDeCor.Automatico,
     val coresDoCelular: Boolean = false,
     val fundoPreto: Boolean = false,
+    /** Enfeites de fim de ano (D-208), neste aparelho. */
+    val enfeites: Boolean = true,
     val voltouAoPadrao: Boolean = false,
     val icone: IconeDoApp = IconeDoApp.Padrao,
     /** Travar com a biometria ou o bloqueio de tela, e esconder nos recentes: deste aparelho. */
@@ -157,6 +159,9 @@ class PerfilViewModel internal constructor(
                     )
                 }
             }.collect()
+        }
+        viewModelScope.launch {
+            preferenciasDoAparelho.enfeites.collect { ligados -> estadoAtual.update { it.copy(enfeites = ligados) } }
         }
         viewModelScope.launch {
             combine(preferenciasDoAparelho.travar, preferenciasDoAparelho.esconderNosRecentes) { travar, esconder ->
@@ -319,6 +324,10 @@ class PerfilViewModel internal constructor(
             preferenciasDoAparelho.mudarCor(cor.id)
             if (estadoAtual.value.coresDoCelular) preferenciasDoAparelho.mudarCoresDoCelular(false)
         }
+    }
+
+    fun mudarEnfeites(ligados: Boolean) {
+        viewModelScope.launch { preferenciasDoAparelho.mudarEnfeites(ligados) }
     }
 
     fun mudarFundoPreto(ligado: Boolean) {
