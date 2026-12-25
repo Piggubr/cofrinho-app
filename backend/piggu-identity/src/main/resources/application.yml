@@ -102,6 +102,15 @@ piggu:
     fcm:
       # JSON da conta de servico do projeto do Firebase, em uma linha (jq -c . conta.json).
       conta-de-servico: ${FCM_CONTA_DE_SERVICO:}
+    # WhatsApp Cloud API da Meta (D-206). Sem token o canal fica desligado e o webhook responde 404.
+    whatsapp:
+      api-url: ${WHATSAPP_API_URL:https://graph.facebook.com/v23.0}
+      token: ${WHATSAPP_TOKEN:}
+      numero-id: ${WHATSAPP_NUMERO_ID:}
+      numero: ${WHATSAPP_NUMERO:}
+      segredo-do-app: ${WHATSAPP_SEGREDO_DO_APP:}
+      token-de-verificacao: ${WHATSAPP_TOKEN_DE_VERIFICACAO:}
+      modelo: ${WHATSAPP_MODELO:piggu_avisos}
 
   assinatura:
     # Teste gratis do Premium ao assinar pelo site, uma vez por conta e por CPF. 0 desliga.

@@ -110,9 +110,13 @@ data class Preferencias(
     val modulos: List<ModuloDeEstiloDeVida>? = null,
 )
 
-/** Avisos do dia por e-mail e no celular (resposta e corpo do PUT `/auth/me/alerts`). */
+/** Avisos do dia por e-mail, no celular e, com o número ligado pelo site (D-206), pelo WhatsApp. */
 @Serializable
-data class Avisos(val email: Boolean, val push: Boolean)
+data class Avisos(val email: Boolean, val push: Boolean, val whatsapp: Boolean? = null)
+
+/** Corpo do PUT `/auth/me/alerts`: o WhatsApp não muda por aqui. */
+@Serializable
+data class PedidoDeAvisos(val email: Boolean, val push: Boolean)
 
 @Serializable
 data class Compartilhamento(

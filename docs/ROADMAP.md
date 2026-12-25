@@ -15,6 +15,8 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 
 - Google Play: abrir a conta e começar o teste fechado com 12 pessoas por 14 dias, que conta pessoal nova precisa antes de publicar ([plano Android](https://claude.ai/artifact/K5Cy7Xw1w3L71bEGpGzR9G)).
 
+- WhatsApp (D-206): MVP pronto no backend e no site. Falta o Dudu abrir a conta na Meta, aprovar o modelo `piggu_avisos` e preencher as `WHATSAPP_*`; depois, o botão nos apps nativos.
+
 ## Depois (próximos 1 a 2 meses)
 
 - Anúncios no plano gratuito (D-180): textos, transição da versão do aviso, o Android (D-202) e o iOS (D-203) feitos; falta, com o Dudu, a conta AdMob, os ids (no Android, as variáveis do repositório `ADMOB_APP_ID` e `ADMOB_BANNER_ID`; no iOS, o `Piggu.xcconfig`), o bloqueio de categorias, o `app-ads.txt` e os formulários das lojas (Tarefa 6). A versão `2026-10-16` do aviso deixa de valer em 07/01/2027: até lá, os apps nas lojas precisam estar atualizados.

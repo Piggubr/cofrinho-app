@@ -15,6 +15,7 @@ import br.com.piggu.core.datastore.PreferenciasDoAparelho
 import br.com.piggu.core.designsystem.ModoDeCor
 import br.com.piggu.core.designsystem.VarianteDeCor
 import br.com.piggu.core.model.Avisos
+import br.com.piggu.core.model.PedidoDeAvisos
 import br.com.piggu.core.model.Compartilhamento
 import br.com.piggu.core.model.MembroDaFamilia
 import br.com.piggu.core.model.ModuloDeEstiloDeVida
@@ -275,7 +276,7 @@ class PerfilViewModel internal constructor(
         salvar(
             R.string.perfil_avisos_salvos,
             depois = { if (recusou) it.copy(aviso = null, erro = MensagemDeErro.DoApp(R.string.perfil_avisos_sem_permissao)) else it },
-        ) { identidade.salvarAvisos(avisos) }
+        ) { identidade.salvarAvisos(PedidoDeAvisos(avisos.email, avisos.push)) }
     }
 
     // Compartilhamento.
