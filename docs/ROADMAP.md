@@ -1,6 +1,6 @@
 # Roadmap do Piggu
 
-Última atualização: 26/11/2026.
+Última atualização: 16/12/2026.
 
 **Regra:** concluiu um item? Atualize este arquivo no mesmo PR que o conclui.
 
@@ -14,7 +14,6 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 ## Agora
 
 - Google Play: abrir a conta e começar o teste fechado com 12 pessoas por 14 dias, que conta pessoal nova precisa antes de publicar ([plano Android](https://claude.ai/artifact/K5Cy7Xw1w3L71bEGpGzR9G)).
-- Documentos do repositório: `docs/API_SPEC.md`, `docs/DATA_MODEL.md` e `docs/DECISIONS.md`, nas branches `docs/contrato-da-api`, `docs/modelo-de-dados` e `docs/decisoes`.
 
 ## Depois (próximos 1 a 2 meses)
 
@@ -22,11 +21,11 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 - Entrar com Apple: pôr no servidor o Bundle ID em `APPLE_CLIENT_IDS` e a chave `.p8` com o Entrar com Apple em `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_CHAVE`, sem a qual excluir a conta não revoga na Apple (D-072 e D-142).
 - Abrir um grupo "Nativo" no TestFlight, agora que a etapa 4 do iOS está pronta.
 - App Store Connect: grupo "Piggu Premium" com os produtos `br.com.piggu.premium.mensal` e `.anual`, preços, notificações V2 em `/api/billing/webhooks/app-store` e `APP_STORE_APP_APPLE_ID` no servidor (D-094).
-- iOS nativo: liberar o 2.0.0 (build 6), enviado em 10/11 com a data na edição do gasto (D-185), para o grupo de testes no TestFlight (com o Dudu). O build 7 (correções da auditoria, D-195) foi enviado em 12/11. O build 8 (develop de 26/11, D-197 a D-200) está no repositório e sai quando o Dudu pedir; o envio seguinte sobe `CURRENT_PROJECT_VERSION` para 9 ([ios-nativo/README](../ios-nativo/README.md)).
+- iOS nativo: liberar o 2.0.0 (build 6), enviado em 10/11 com a data na edição do gasto (D-185), para o grupo de testes no TestFlight (com o Dudu). O build 7 (correções da auditoria, D-195) foi enviado em 12/11. O build 8 (develop de 26/11, D-197 a D-200) é o da release de 27/11. O build 9 (aviso de atualizar o app e anúncios, D-201 e D-203) está no repositório e sai quando o Dudu pedir; o envio seguinte sobe `CURRENT_PROJECT_VERSION` para 10 ([ios-nativo/README](../ios-nativo/README.md)).
 - Medir a abertura do 2.0.0 num iPhone de verdade (Instruments, App Launch): a meta é menos de 1 segundo até o Painel com cache (D-095).
 - Abrir o acesso fechado (Cloudflare Access) antes de mandar o app para a revisão da Apple.
 - Android: mapa dentro do app (Maps Compose) quando houver a chave do Google Maps (D-125).
-- Android: o AAB 204 (data na edição do gasto, D-185) foi gerado em 10/11. O AAB 205 (auditoria, D-196) foi gerado em 12/11. A develop de 26/11 (D-197 a D-199 e o CPF, #198) leva o `versionCode` 206: depois do merge na `main`, rodar à mão o job "AAB de produção" do `android-nativo.yml` e enviar o `app-producao-release.aab` ao Play Console, com o Dudu. O envio seguinte precisa do 207. O secret `PIGGU_GOOGLE_SERVICES_BASE64` existe no repositório desde 04/11, então o AAB já sai com push (D-166).
+- Android: o AAB 204 (data na edição do gasto, D-185) foi gerado em 10/11. O AAB 205 (auditoria, D-196) foi gerado em 12/11. A develop de 26/11 (D-197 a D-199 e o CPF, #198) levou o `versionCode` 206, da release de 27/11. O aviso de atualizar o app e os anúncios (D-201 e D-202) levam o 207: depois do merge na `main`, rodar à mão o job "AAB de produção" do `android-nativo.yml` e enviar o `app-producao-release.aab` ao Play Console, com o Dudu. O envio seguinte precisa do 208. O secret `PIGGU_GOOGLE_SERVICES_BASE64` existe no repositório desde 04/11, então o AAB já sai com push (D-166).
 - Android: criar no Play Console e no Google Cloud as assinaturas, a conta de serviço e o Pub/Sub da compra (D-132, D-133).
 - Android: enviar o 2.0.0 ao teste interno do Play Console (só com a confirmação do Dudu), criar o ID OAuth do Android com a chave do Play (D-104).
 - Antes de cobrar o Premium: identificar o fornecedor nos Termos e no Aviso de Privacidade (nome, CPF ou CNPJ e endereço, Decreto 7.962/2013, art. 2º) e nomear o provedor de hospedagem na tabela de operadores. Depende do Dudu decidir se abre CNPJ.
@@ -45,6 +44,7 @@ Este arquivo é o resumo. Os detalhes, as etapas e os prompts ficam nos planos:
 ## Feito recentemente
 
 - 16/12/2026: iOS nativo: "Foto do recibo" no +, como no site: abre o lançar gasto já com a câmera lendo a nota, pelo leitor que o gasto já tinha (D-098 e D-205).
+- 02/12/2026: toda subida para produção exige uma versão nova X.Y.Z no `VERSION` da raiz, conferida no PR para a `main` pelo check "Versao do projeto"; `scripts/subir-versao.sh` muda o VERSION, os poms e o site, e a Release passa a se chamar `vX.Y.Z` (D-204).
 - 26/11/2026: aviso de "atualize o app": o gateway responde `426 ATUALIZE_O_APP` ao app abaixo da versão mínima (`PIGGU_VERSAO_MINIMA_ANDROID` e `_IOS`, desligadas por padrão), e o iOS manda a versão no `User-Agent` e mostra a tela de atualizar, como o Android já fazia (D-201).
 - 26/11/2026: Android: banner não personalizado da AdMob no Painel e nos Lançamentos para conta gratuita e adulta, com os ids de teste no debug e os reais do release por `ADMOB_APP_ID` e `ADMOB_BANNER_ID` (D-202, Tarefas 2 e 3 do plano de anúncios).
 - 14/11/2026: "Apagar gasto" e "Era uma receita" na edição do gasto no iOS e no Android (o apagar só existia deslizando), "Era uma receita" no site e `POST /api/expenses/{id}/virar-receita` no backend (D-199).

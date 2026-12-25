@@ -81,6 +81,10 @@
           {
             "context": "Imagens Docker (Trivy e GHCR)",
             "integration_id": 15368
+          },
+          {
+            "context": "Versao do projeto",
+            "integration_id": 15368
           }
         ]
       }

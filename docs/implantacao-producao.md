@@ -287,9 +287,14 @@ ignora as migrações novas e sobe normalmente quando elas só acrescentam (tabe
 índice). Migração que apaga ou renomeia coluna precisa ser feita em dois deploys:
 primeiro a versão que para de usar a coluna, depois a que a remove.
 
-**Versões.** Depois de publicar, o job "Versao e notas" cria uma versão em *Releases*
-(`v2026.10.22`, `v2026.10.22.2` se sair outra no mesmo dia) com as notas geradas a partir
-dos PRs que entraram. É o histórico do que foi ao ar e quando.
+**Versões.** Toda subida para produção leva uma versão nova X.Y.Z no arquivo `VERSION`, na
+raiz (D-204). Antes do PR da `develop` (ou do `hotfix/...`) para a `main`, rode na branch
+`bash scripts/subir-versao.sh` (1.0.0 → 1.0.1; `minor` para 1.1.0, `major` para 2.0.0) e
+faça o commit: o script muda o `VERSION`, os poms do backend e o `package.json` do site. O
+check "Versao do projeto" recusa o PR para a `main` se a versão não for maior que a dela.
+Depois de publicar, o job "Versao e notas" cria a versão `vX.Y.Z` em *Releases* com as notas
+geradas a partir dos PRs que entraram. É o histórico do que foi ao ar e quando (as versões
+até 27/11/2026 têm o nome pela data, `v2026.11.27`).
 
 A chave que o Actions usa só consegue rodar esse script (`command=` no
 `authorized_keys`): quem a tivesse não abriria um terminal no servidor, só pediria para
