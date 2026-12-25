@@ -2,17 +2,16 @@ package br.com.piggu.app
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import br.com.piggu.feature.login.esquecerAContaDoGoogle
-import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
+import br.com.piggu.app.moldura.PerfilDaMoldura
 import br.com.piggu.core.data.EstadoDaSessao
+import br.com.piggu.core.data.Pendencia
 import br.com.piggu.core.data.Sessao
 import br.com.piggu.core.data.deveMostrarAnuncios
 import br.com.piggu.core.data.ehPremium
 import br.com.piggu.core.data.ehTitular
 import br.com.piggu.core.data.modulosLigados
 import br.com.piggu.core.data.pendencia
-import br.com.piggu.core.data.Pendencia
 import br.com.piggu.core.datastore.ConversaGuardada
 import br.com.piggu.core.datastore.PreferenciasDoAparelho
 import br.com.piggu.core.designsystem.ModoDeCor
@@ -21,11 +20,17 @@ import br.com.piggu.core.model.Cotacao
 import br.com.piggu.core.model.Usuario
 import br.com.piggu.core.network.AvisoDeVersao
 import br.com.piggu.core.network.ServicoDeFinancas
+import br.com.piggu.core.ui.chapeuDoDia
+import br.com.piggu.core.ui.enfeitesDe
+import br.com.piggu.core.ui.formatos.formatarCotacao
+import br.com.piggu.feature.login.esquecerAContaDoGoogle
 import br.com.piggu.feature.perfil.IconeDoApp
 import br.com.piggu.feature.perfil.IconesDoApp
-import br.com.piggu.core.ui.formatos.formatarCotacao
-import br.com.piggu.app.moldura.PerfilDaMoldura
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +40,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** O que a raiz do app mostra: login, pendência, a moldura ou o "atualize". */
 sealed interface Raiz {
@@ -54,6 +58,8 @@ data class EstadoDoApp(
     val fundoPreto: Boolean = false,
     /** O Premium acabou e a cor voltou ao padrão: a moldura avisa uma vez. */
     val avisarCorPadrao: Boolean = false,
+    /** Neve do Natal (D-208), com os enfeites ligados; o movimento reduzido a tela confere. */
+    val neve: Boolean = false,
 )
 
 @HiltViewModel
@@ -69,13 +75,35 @@ class AppViewModel @Inject constructor(
 
     private val cotacao = MutableStateFlow<Cotacao?>(null)
 
+    /** Os enfeites do dia em que o app abriu (D-208). */
+    private val hoje = enfeitesDe(LocalDate.now())
+
+    private val confeteNaTela = MutableStateFlow(false)
+
+    /** Confete do Ano Novo: uns 4 segundos, uma vez por ano neste aparelho. */
+    val confete: StateFlow<Boolean> = confeteNaTela
+
+    /** A tela pede ao abrir, só sem o movimento reduzido: com ele, o ano não é marcado. */
+    fun pedirConfete() {
+        if (!hoje.confete) return
+        viewModelScope.launch {
+            val ano = LocalDate.now().year
+            if (!preferencias.enfeites.first() || preferencias.confeteAno.first() == ano) return@launch
+            preferencias.marcarConfete(ano)
+            confeteNaTela.value = true
+            delay(4_000)
+            confeteNaTela.value = false
+        }
+    }
+
     val estado: StateFlow<EstadoDoApp> = combine(
         sessao.estado,
         aviso.precisaAtualizar,
         combine(preferencias.cor, preferencias.modo, preferencias.coresDoCelular, preferencias.fundoPreto, preferencias.voltouAoPadrao, ::Aparencia),
         cotacao,
-        iconesDoApp.escolhido,
-    ) { sessao, atualizar, aparencia, cotacao, icone ->
+        combine(iconesDoApp.escolhido, preferencias.enfeites, ::Pair),
+    ) { sessao, atualizar, aparencia, cotacao, (icone, enfeitesLigados) ->
+        val enfeites = hoje.takeIf { enfeitesLigados }
         val usuario = (sessao as? EstadoDaSessao.Logado)?.usuario
         EstadoDoApp(
             raiz = when {
@@ -83,7 +111,7 @@ class AppViewModel @Inject constructor(
                 sessao is EstadoDaSessao.Verificando -> Raiz.Abrindo
                 usuario == null -> Raiz.Login
                 usuario.pendencia != null -> Raiz.Pendente(usuario.pendencia!!)
-                else -> Raiz.Logado(usuario.paraAMoldura(cotacao).copy(marca = icone.previa.takeIf { icone != IconeDoApp.Padrao }))
+                else -> Raiz.Logado(usuario.paraAMoldura(cotacao).copy(marca = icone.previa.takeIf { icone != IconeDoApp.Padrao }, chapeu = enfeites?.chapeuDoDia))
             },
             // Antes do login o plano não se sabe: a cor escolhida vale (tema.ts).
             cor = VarianteDeCor.deId(aparencia.cor).efetiva(usuario?.ehPremium),
@@ -91,6 +119,7 @@ class AppViewModel @Inject constructor(
             coresDoCelular = aparencia.coresDoCelular,
             fundoPreto = aparencia.fundoPreto,
             avisarCorPadrao = aparencia.voltou,
+            neve = enfeites?.neve == true,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, EstadoDoApp())
 

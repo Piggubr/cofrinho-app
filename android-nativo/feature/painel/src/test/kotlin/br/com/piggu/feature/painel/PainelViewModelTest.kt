@@ -1,5 +1,11 @@
 package br.com.piggu.feature.painel
 
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,6 +17,8 @@ import br.com.piggu.core.data.MonitorDeRede
 import br.com.piggu.core.database.RespostaGuardada
 import br.com.piggu.core.database.RespostasGuardadasDao
 import br.com.piggu.core.datastore.PainelDoAparelho
+import br.com.piggu.core.datastore.PreferenciasDoAparelho
+import br.com.piggu.core.designsystem.PigguTheme
 import br.com.piggu.core.network.MensagemDeErro
 import br.com.piggu.core.testing.DIA_DAS_CAPTURAS
 import br.com.piggu.core.testing.RespostaFixa
@@ -18,16 +26,21 @@ import br.com.piggu.core.testing.RespostasFixas
 import br.com.piggu.core.testing.esperar
 import br.com.piggu.core.testing.redeDeTeste
 import br.com.piggu.core.ui.Visao
+import java.math.BigDecimal
+import java.time.Clock
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,17 +50,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
-import br.com.piggu.core.designsystem.PigguTheme
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.math.BigDecimal
-import java.util.concurrent.ConcurrentHashMap
 
 private class CacheNaMemoria : RespostasGuardadasDao {
     val guardadas: MutableMap<String, RespostaGuardada> = ConcurrentHashMap()
@@ -78,7 +82,7 @@ class PainelViewModelTest {
         val estado get() = viewModel.estado.value
     }
 
-    private suspend fun TestScope.abrir(fixas: RespostasFixas = RespostasFixas(), aparelho: PainelDoAparelho? = null): Painel {
+    private suspend fun TestScope.abrir(fixas: RespostasFixas = RespostasFixas(), aparelho: PainelDoAparelho? = null, relogio: Clock = DIA_DAS_CAPTURAS): Painel {
         val rede = redeDeTeste(pasta.root, fixas)
         rede.entrar()
         val guardadas = CacheNaMemoria()
@@ -87,7 +91,8 @@ class PainelViewModelTest {
         val lancamentos = Lancamentos()
         val viewModel = PainelViewModel(
             rede.sessao, cache, ListasParaLancar(cache, rede.financas, rede.identidade), rede.financas, rede.bancos, rede.estiloDeVida,
-            rede.identidade, doAparelho, lancamentos, MonitorDeRede(ApplicationProvider.getApplicationContext(), backgroundScope), DIA_DAS_CAPTURAS,
+            rede.identidade, doAparelho, PreferenciasDoAparelho(PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { pasta.root.resolve("aparelho.preferences_pb") })),
+            lancamentos, MonitorDeRede(ApplicationProvider.getApplicationContext(), backgroundScope), relogio,
         )
         return Painel(viewModel, fixas, guardadas, doAparelho, lancamentos)
     }
@@ -210,6 +215,21 @@ class PainelViewModelTest {
         assertTrue(painel.estado.ehMeu(objetivo.usuario))
         painel.viewModel.excluirObjetivo(objetivo.id)
         painel.viewModel.estado.esperar { s -> s.objetivos!!.none { it.id == objetivo.id } }
+    }
+
+    @Test
+    fun `no fim de dezembro o cartao da meta tem o ano que vem e fecha de vez`() = runTest {
+        val zona = ZoneId.of("America/Sao_Paulo")
+        val painel = abrir(relogio = Clock.fixed(ZonedDateTime.of(2026, 12, 28, 10, 0, 0, 0, zona).toInstant(), zona))
+        val estado = painel.pronto { it.anoDaMeta == 2027 }
+        assertTrue(estado.mostraMetaDoAno)
+        painel.viewModel.fecharMetaDoAno()
+        assertFalse(painel.viewModel.estado.esperar { it.anoDaMeta == null }.mostraMetaDoAno)
+    }
+
+    @Test
+    fun `fora do fim de ano nao tem cartao da meta`() = runTest {
+        assertFalse(abrir().pronto().mostraMetaDoAno)
     }
 
     @Test
