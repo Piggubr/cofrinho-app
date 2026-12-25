@@ -35,6 +35,7 @@ struct GastosView: View {
     @State private var apagarAoFechar: Gasto?
     @State private var apagando: Gasto?
     @State private var importando = false
+    @State private var conferindo = false
     @State private var sugestao: RegraSugerida?
     @State private var aviso: String?
     @State private var erro: String?
@@ -93,6 +94,9 @@ struct GastosView: View {
                                 })
             }
             .sheet(isPresented: $importando) { ImportarExtratoView(aoImportar: aoMudar) }
+            .sheet(isPresented: $conferindo) {
+                ConferirFaturaView(cartoes: contas.filter { $0.tipo == .cartao }) { Task { await carregar() }; aoMudar() }
+            }
             .confirmationDialog(apagando.map { String(localized: "Apagar \"\($0.item)\"?") } ?? "",
                                 isPresented: Binding(get: { apagando != nil }, set: { if !$0 { apagando = nil } }),
                                 titleVisibility: .visible, presenting: apagando) { gasto in
@@ -275,6 +279,7 @@ struct GastosView: View {
 
         Section {
             Button { importando = true } label: { Label("Importar extrato", systemImage: "doc.badge.plus") }
+            Button { conferindo = true } label: { Label("Conferir fatura do cartão", systemImage: "checklist") }
         }
         .listRowBackground(paleta.superficie)
 
