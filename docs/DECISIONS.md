@@ -197,6 +197,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-203](#d-203-banner-do-plano-gratuito-no-ios-release-sem-id-do-banner-sai-sem-banner) | Banner do plano gratuito no iOS; Release sem id do banner sai sem banner | Valendo |
 | [D-204](#d-204-toda-subida-para-produção-leva-uma-versão-nova-xyz-no-arquivo-version) | Toda subida para produção leva uma versão nova X.Y.Z, no arquivo VERSION | Valendo |
 | [D-205](#d-205-foto-do-recibo-no--do-ios-abre-o-gasto-já-lendo-a-nota) | Foto do recibo no + do iOS abre o gasto já lendo a nota | Valendo |
+| [D-207](#d-207-editar-receita-no-site-no-ios-e-no-android-a-folha-de-editar-gasto-do-android-rola) | Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola | Valendo |
 
 ---
 
@@ -2189,3 +2190,14 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: esconder a opção onde o leitor não existe, que deixa o menu diferente do site e não dá para testar no simulador; mandar a foto ao leitor do servidor como o site faz, que traria câmera nova, envio da imagem e consentimento, para o mesmo resultado que o leitor do aparelho já dá.
 - Consequências: o iOS lê a nota no aparelho e o site lê no servidor, então o que cada um acha no mesmo cupom pode diferir. Com a câmera negada, quem toca em "Foto do recibo" cai no formulário sem aviso. O teste de interface cobre só a abertura da folha, porque o simulador não tem o leitor; a câmera abrindo direto foi conferida só no código.
 - Onde ver: `ios-nativo/Piggu/Core/Design/Vidro.swift` (`BotaoDeLancar`), `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/Piggu/Telas/LancarGastoView.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`, `ios-nativo/Piggu.xcodeproj/project.pbxproj` (`INFOPLIST_KEY_NSCameraUsageDescription`)
+
+## D-207: Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola
+- Data: 18/12/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu a correção da edição no Android e a edição de receita nos três apps; o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: um usuário relatou problema ao editar receita e despesa no Android. O backend já tinha `PUT /api/incomes/{id}` (data, descrição, categoria, valor e, só de quem lançou, o compartilhado), mas nenhum app o usava: a receita só podia ser apagada. No Android, a folha de editar gasto não rolava, e com o teclado aberto ou a fonte grande o "Salvar" e o "Apagar" ficavam fora de alcance.
+- Decisão: os três apps editam a receita do mês com valor, descrição, categoria e data e, para quem lançou e tem mais alguém na casa, "Compartilhada"; para os outros, o compartilhado não vai no corpo e fica como está. Cada um do seu jeito, como já edita o gasto: no site, o lápis abre a edição na própria linha; no iOS, tocar na linha (ou deslizar e "Editar") abre uma folha; no Android, tocar na receita abre uma folha que rola. As categorias só são buscadas quando a edição abre. No site e no iOS, a data trocada para o futuro ou para mais de um ano atrás pergunta antes, como no gasto. A recorrente ("Entram todo mês") não se edita aqui: só a receita do mês. A API não muda.
+- Alternativas: tela cheia para editar, mais código para quatro campos; esperar o redesenho de Lançamentos, que deixaria o usuário sem correção.
+- Consequências: a receita lançada por engano não precisa mais ser apagada e lançada de novo. As demonstrações dos três apps aceitam a edição.
+- Onde ver: `frontend/src/app/features/incomes/incomes.ts`, `frontend/src/app/features/incomes/incomes.html`, `frontend/src/app/core/api/finance.service.ts`, `ios-nativo/Piggu/Telas/Receitas/EditarReceitaView.swift`, `ios-nativo/Piggu/Telas/Receitas/ReceitasView.swift`, `ios-nativo/Piggu/Core/API/Financas.swift`, `android-nativo/feature/receitas/src/main/kotlin/br/com/piggu/feature/receitas/ReceitasViewModel.kt`, `android-nativo/feature/receitas/src/main/kotlin/br/com/piggu/feature/receitas/TelaDeReceitas.kt`, `android-nativo/feature/gastos/src/main/kotlin/br/com/piggu/feature/gastos/lista/Partes.kt`

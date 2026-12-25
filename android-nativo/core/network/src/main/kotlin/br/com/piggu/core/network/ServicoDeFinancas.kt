@@ -196,6 +196,10 @@ interface ServicoDeFinancas {
     @POST("incomes")
     suspend fun lancarReceita(@Body receita: NovaReceita): Receita
 
+    /** Mesmo corpo do lançar; recorrente e segunda parcela não valem aqui. Compartilhado nulo não muda. */
+    @PUT("incomes/{id}")
+    suspend fun editarReceita(@Path("id") id: String, @Body receita: NovaReceita): Receita
+
     @DELETE("incomes/{id}")
     suspend fun excluirReceita(@Path("id") id: String)
 
