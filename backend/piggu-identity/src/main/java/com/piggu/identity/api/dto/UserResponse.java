@@ -73,8 +73,12 @@ public record UserResponse(
     public record Compartilhamento(boolean mostraTudoAoParceiro, boolean compartilharPorPadrao) {
     }
 
-    /** Por onde chegam os avisos de fatura, orcamento e conta fixa quando o app esta fechado. */
-    public record Avisos(boolean email, boolean push) {
+    /**
+     * Por onde chegam os avisos de fatura, orcamento e conta fixa quando o app esta fechado.
+     *
+     * @param whatsapp numero ligado ao WhatsApp do Piggu: lanca por mensagem e recebe os avisos la
+     */
+    public record Avisos(boolean email, boolean push, boolean whatsapp) {
     }
 
     /**
@@ -107,7 +111,7 @@ public record UserResponse(
                 familia.planoPara(conta),
                 familia.planoPara(conta) == Plano.PREMIUM ? familia.getPremiumUntil() : null,
                 familia.getId(),
-                new Avisos(conta.isAlertsByEmail(), conta.isAlertsByPush()),
+                new Avisos(conta.isAlertsByEmail(), conta.isAlertsByPush(), conta.getWhatsapp() != null),
                 conta.documentoEmDia(),
                 conta.temFotoPropria(),
                 conta.getGooglePicture() != null,

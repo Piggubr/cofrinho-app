@@ -70,6 +70,7 @@
 
 /* Degrade de dois tons da cor escolhida, como o cartao de destaque e o icone do app. */
 .marca-simbolo {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 32px;

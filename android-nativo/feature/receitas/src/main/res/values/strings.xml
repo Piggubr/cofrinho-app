@@ -12,6 +12,10 @@
     <string name="receitas_de_ex_membro">de Ex-membro</string>
     <string name="receitas_de_piggu">de Piggu</string>
     <string name="receitas_apagar">Apagar</string>
+    <string name="receitas_editar">Editar</string>
+    <string name="receitas_editar_titulo">Editar receita</string>
+    <string name="receitas_salvar">Salvar</string>
+    <string name="receitas_salva">Receita salva.</string>
     <string name="receitas_apagar_pergunta">Apagar a receita \"%1$s\"?</string>
     <string name="receitas_entram_todo_mes">Entram todo mês</string>
     <string name="receitas_todo_dia">Todo dia %1$d · %2$s</string>

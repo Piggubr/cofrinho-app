@@ -1,6 +1,6 @@
 package br.com.piggu.core.network
 
-import br.com.piggu.core.model.Avisos
+import br.com.piggu.core.model.PedidoDeAvisos
 import br.com.piggu.core.model.EdicaoDeGasto
 import br.com.piggu.core.model.FilmeDoCatalogo
 import br.com.piggu.core.model.JsonDoPiggu
@@ -79,7 +79,7 @@ class RotasTest {
         Caso("POST", "/api/auth/me/email/reenviar", corpo = "{}") { identidade.reenviarConfirmacao() },
         // A conta.
         Caso("PUT", "/api/auth/me/alerts", corpo = """{"email":true,"push":false}""") {
-            identidade.salvarAvisos(Avisos(email = true, push = false))
+            identidade.salvarAvisos(PedidoDeAvisos(email = true, push = false))
         },
         Caso(
             "PUT", "/api/auth/me/sharing",

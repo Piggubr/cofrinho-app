@@ -15,6 +15,7 @@ import br.com.piggu.core.datastore.PreferenciasDoAparelho
 import br.com.piggu.core.designsystem.ModoDeCor
 import br.com.piggu.core.designsystem.VarianteDeCor
 import br.com.piggu.core.model.Avisos
+import br.com.piggu.core.model.PedidoDeAvisos
 import br.com.piggu.core.model.Compartilhamento
 import br.com.piggu.core.model.MembroDaFamilia
 import br.com.piggu.core.model.ModuloDeEstiloDeVida
@@ -81,6 +82,8 @@ data class EstadoDoPerfil(
     val modo: ModoDeCor = ModoDeCor.Automatico,
     val coresDoCelular: Boolean = false,
     val fundoPreto: Boolean = false,
+    /** Enfeites de fim de ano (D-208), neste aparelho. */
+    val enfeites: Boolean = true,
     val voltouAoPadrao: Boolean = false,
     val icone: IconeDoApp = IconeDoApp.Padrao,
     /** Travar com a biometria ou o bloqueio de tela, e esconder nos recentes: deste aparelho. */
@@ -156,6 +159,9 @@ class PerfilViewModel internal constructor(
                     )
                 }
             }.collect()
+        }
+        viewModelScope.launch {
+            preferenciasDoAparelho.enfeites.collect { ligados -> estadoAtual.update { it.copy(enfeites = ligados) } }
         }
         viewModelScope.launch {
             combine(preferenciasDoAparelho.travar, preferenciasDoAparelho.esconderNosRecentes) { travar, esconder ->
@@ -275,7 +281,7 @@ class PerfilViewModel internal constructor(
         salvar(
             R.string.perfil_avisos_salvos,
             depois = { if (recusou) it.copy(aviso = null, erro = MensagemDeErro.DoApp(R.string.perfil_avisos_sem_permissao)) else it },
-        ) { identidade.salvarAvisos(avisos) }
+        ) { identidade.salvarAvisos(PedidoDeAvisos(avisos.email, avisos.push)) }
     }
 
     // Compartilhamento.
@@ -318,6 +324,10 @@ class PerfilViewModel internal constructor(
             preferenciasDoAparelho.mudarCor(cor.id)
             if (estadoAtual.value.coresDoCelular) preferenciasDoAparelho.mudarCoresDoCelular(false)
         }
+    }
+
+    fun mudarEnfeites(ligados: Boolean) {
+        viewModelScope.launch { preferenciasDoAparelho.mudarEnfeites(ligados) }
     }
 
     fun mudarFundoPreto(ligado: Boolean) {

@@ -74,7 +74,7 @@ spring:
             - id: identity
               uri: ${IDENTITY_URL:http://localhost:8081}
               predicates:
-                - Path=/api/auth/**,/api/me/**,/api/users/**,/api/family/**,/api/billing/**,/api/app/**,/.well-known/**
+                - Path=/api/auth/**,/api/me/**,/api/users/**,/api/family/**,/api/billing/**,/api/app/**,/api/whatsapp/**,/.well-known/**
 
             - id: finance
               uri: ${FINANCE_URL:http://localhost:8082}
@@ -134,3 +134,8 @@ piggu:
   limite:
     # Chamadas por minuto, por IP, para a API inteira (LimitePorIpGlobalFilter). 0 desliga.
     gateway-por-minuto: ${PIGGU_LIMITE_GATEWAY:600}
+  # Versao minima de cada app (VersaoMinimaGlobalFilter, D-201). Vazio (padrao) desliga.
+  # Abaixo dela o app recebe 426 ATUALIZE_O_APP e mostra a tela de atualizar.
+  versao-minima:
+    android: ${PIGGU_VERSAO_MINIMA_ANDROID:}
+    ios: ${PIGGU_VERSAO_MINIMA_IOS:}

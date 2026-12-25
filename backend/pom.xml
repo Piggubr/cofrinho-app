@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.8</version>
+    <version>4.0.10</version>
     <relativePath/>
   </parent>
 
@@ -36,32 +36,29 @@
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spring-cloud.version>2025.1.3</spring-cloud.version>
-    <google-api-client.version>2.9.1</google-api-client.version>
+    <google-api-client.version>2.9.4</google-api-client.version>
     <google-drive.version>v3-rev20260916-2.0.0</google-drive.version>
     <!-- O cliente Docker que o Testcontainers usa negocia por padrao uma versao de
          API anterior a 1.40, recusada por daemons Docker recentes. Fixar aqui vale
          para todos os modulos; 1.43 e aceita por Docker 20.10 em diante. -->
     <docker.api.version>1.43</docker.api.version>
     <jacoco.version>0.8.13</jacoco.version>
-    <checkstyle.version>14.3.0</checkstyle.version>
+    <checkstyle.version>14.5.0</checkstyle.version>
     <!-- Gera o contrato da API (docs/api) a partir dos controllers. A linha 3.0 e a do
          Spring Boot 4.0 (a 3.1 em diante ja e compilada contra o Boot 4.1). So liga no
          perfil dev e nos testes: em producao /v3/api-docs e o Swagger UI ficam desligados. -->
-    <springdoc.version>3.0.3</springdoc.version>
+    <springdoc.version>3.3.0</springdoc.version>
     <!-- Biblioteca oficial da Apple para conferir a compra no app (JWS do StoreKit 2 e
          App Store Server Notifications V2). D-094. -->
     <app-store-server-library.version>5.2.0</app-store-server-library.version>
     <!-- Cliente oficial da Google Play Developer API (subscriptionsv2.get e acknowledge) para
          conferir a compra no app Android, com a conta de servico pelo google-auth-library. -->
     <google-androidpublisher.version>v3-rev20260924-2.0.0</google-androidpublisher.version>
-    <google-auth.version>1.58.0</google-auth.version>
-    <!-- Correcoes de seguranca acima do que o Spring Boot 4.0.8 traz (revisao de 12/10/2026).
-         Tomcat 11.0.25+: CVE-2026-65905, -65182 e -68525. Jackson 3.1.7 e 2.21.7: negacao de
-         servico ao ler JSON (CVE-2026-89425, -89407, -91777, -91776, -68497) e mais duas.
-         Tirar quando o Boot trouxer estas versoes ou maiores. -->
-    <tomcat.version>11.0.27</tomcat.version>
-    <jackson-bom.version>3.1.7</jackson-bom.version>
-    <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
+    <google-auth.version>1.61.0</google-auth.version>
+    <!-- Correcao de seguranca acima do que o Spring Boot 4.0.10 traz (revisao de 25/12/2026).
+         Tomcat 11.0.29+: GHSA-hjgg-fgrg-v37h. Tirar quando o Boot trouxer esta versao ou maior.
+         (O Jackson que o Boot 4.0.10 traz, 3.1.8 e 2.21.8, ja passa das correcoes de 12/10.) -->
+    <tomcat.version>11.0.29</tomcat.version>
     <!-- Guava 33.7.2+: GHSA-xxph-c9ww-hj94 (revisao de 27/10/2026). Vem pelo
          google-auth-library do media; tirar quando ele trouxer esta versao ou maior. -->
     <guava.version>33.7.2-jre</guava.version>

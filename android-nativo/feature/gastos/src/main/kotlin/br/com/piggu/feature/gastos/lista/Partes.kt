@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -446,7 +447,8 @@ internal fun EditarGasto(
     criarCategoria: suspend (String) -> Result<List<String>>,
 ) {
     ModalBottomSheet(acoes::fecharEdicao, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Rola: com o teclado aberto ou a fonte grande, o "Salvar" e o "Apagar" não ficam fora de alcance.
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.gastos_editar_titulo), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 edicao.item,
