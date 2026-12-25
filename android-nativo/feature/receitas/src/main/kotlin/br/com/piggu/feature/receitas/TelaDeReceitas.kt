@@ -1,6 +1,7 @@
 package br.com.piggu.feature.receitas
 
 import br.com.piggu.core.ui.FOLGA_DO_LANCAR
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,6 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -72,6 +79,14 @@ data class EventosDeReceitas(
     val mudarValorAReceber: (BigDecimal?) -> Unit = {},
     val mudarDataAReceber: (String) -> Unit = {},
     val guardarAReceber: () -> Unit = {},
+    val abrirEdicao: (Receita) -> Unit = {},
+    val mudarDescricaoDaEdicao: (String) -> Unit = {},
+    val mudarCategoriaDaEdicao: (String) -> Unit = {},
+    val mudarValorDaEdicao: (BigDecimal?) -> Unit = {},
+    val mudarDataDaEdicao: (String) -> Unit = {},
+    val mudarCompartilhadaDaEdicao: (Boolean) -> Unit = {},
+    val fecharEdicao: () -> Unit = {},
+    val salvarEdicao: () -> Unit = {},
 )
 
 /**
@@ -111,6 +126,14 @@ fun TelaDeReceitas(
             mudarValorAReceber = viewModel::mudarValorAReceber,
             mudarDataAReceber = viewModel::mudarDataAReceber,
             guardarAReceber = viewModel::guardarAReceber,
+            abrirEdicao = viewModel::abrirEdicao,
+            mudarDescricaoDaEdicao = viewModel::mudarDescricaoDaEdicao,
+            mudarCategoriaDaEdicao = viewModel::mudarCategoriaDaEdicao,
+            mudarValorDaEdicao = viewModel::mudarValorDaEdicao,
+            mudarDataDaEdicao = viewModel::mudarDataDaEdicao,
+            mudarCompartilhadaDaEdicao = viewModel::mudarCompartilhadaDaEdicao,
+            fecharEdicao = viewModel::fecharEdicao,
+            salvarEdicao = viewModel::salvarEdicao,
         ),
         modifier,
     )
@@ -143,6 +166,7 @@ fun TelaDeReceitas(estado: EstadoDeReceitas, eventos: EventosDeReceitas, modifie
         }
     }
     estado.confirmacao?.let { Confirmar(it, eventos) }
+    estado.edicao?.let { EditarReceita(it, estado.categorias, estado.moeda, eventos) }
 }
 
 @Composable
@@ -174,10 +198,14 @@ private fun Linha(
     detalhe: String,
     valor: String,
     corDoDetalhe: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    /** Tocar no texto abre a edição; nulo não é tocável. */
+    aoTocar: (() -> Unit)? = null,
     acoes: @Composable () -> Unit = {},
 ) {
+    val editar = stringResource(R.string.receitas_editar)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+        val toque = aoTocar?.let { Modifier.clickable(onClickLabel = editar, role = androidx.compose.ui.semantics.Role.Button, onClick = it) } ?: Modifier
+        Column(Modifier.weight(1f).then(toque).semantics(mergeDescendants = true) {}) {
             Text(titulo, style = MaterialTheme.typography.bodyLarge)
             Text(detalhe, style = MaterialTheme.typography.bodySmall, color = corDoDetalhe)
             Text(valor, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -214,7 +242,7 @@ private fun DoMes(estado: EstadoDeReceitas, eventos: EventosDeReceitas) {
                         stringResource(R.string.receitas_compartilhada).takeIf { receita.compartilhado == true },
                         estado.deQuem(receita)?.texto(),
                     )
-                    Linha(receita.descricao, partes.joinToString(" · "), formatarMoeda(receita.valor, estado.moeda)) {
+                    Linha(receita.descricao, partes.joinToString(" · "), formatarMoeda(receita.valor, estado.moeda), aoTocar = { eventos.abrirEdicao(receita) }) {
                         if (estado.podeApagar(receita)) Lixeira(stringResource(R.string.receitas_apagar)) { eventos.pedirParaApagar(receita) }
                     }
                 }
@@ -290,6 +318,40 @@ private fun AReceberCartao(estado: EstadoDeReceitas, eventos: EventosDeReceitas)
         CampoDeData(stringResource(R.string.a_receber_data), estado.dataAReceber, eventos.mudarDataAReceber, Modifier.fillMaxWidth())
         OutlinedButton(eventos.guardarAReceber, Modifier.fillMaxWidth(), enabled = !estado.guardando) {
             Text(stringResource(R.string.a_receber_guardar))
+        }
+    }
+}
+
+/** A folha de editar: rola, para o "Salvar" não sumir atrás do teclado ou com a fonte grande. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditarReceita(edicao: EdicaoDaReceita, categorias: List<String>, moeda: String, eventos: EventosDeReceitas) {
+    ModalBottomSheet(eventos.fecharEdicao, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.receitas_editar_titulo), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            CampoDeValor(edicao.valor, eventos.mudarValorDaEdicao, moeda, Modifier.fillMaxWidth())
+            OutlinedTextField(
+                edicao.descricao,
+                eventos.mudarDescricaoDaEdicao,
+                Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.receita_descricao)) },
+                singleLine = true,
+            )
+            CategoriaDaReceita(edicao.opcoes(categorias), edicao.categoria, eventos.mudarCategoriaDaEdicao)
+            CampoDeData(stringResource(R.string.receita_data), edicao.data, eventos.mudarDataDaEdicao, Modifier.fillMaxWidth())
+            if (edicao.podeCompartilhar) {
+                CaixaDeMarcar(stringResource(R.string.receita_compartilhada), edicao.compartilhada, eventos.mudarCompartilhadaDaEdicao)
+            }
+            edicao.erro?.let {
+                Text(it.texto(), Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, color = MaterialTheme.colorScheme.error)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton(eventos.fecharEdicao) { Text(stringResource(Comum.string.cancelar)) }
+                Button(eventos.salvarEdicao, enabled = !edicao.salvando) { Text(stringResource(R.string.receitas_salvar)) }
+            }
         }
     }
 }

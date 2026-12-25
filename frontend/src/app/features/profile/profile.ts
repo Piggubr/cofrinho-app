@@ -57,6 +57,7 @@ export class Profile {
   protected readonly modos = MODOS;
   protected readonly modoAtual = this.temasDoApp.modo;
   protected readonly fundoPreto = this.temasDoApp.fundoPreto;
+  protected readonly enfeites = this.temasDoApp.enfeites;
   protected readonly iconesDoApp = inject(IconesDoApp);
   protected readonly icones = ICONES_DO_APP;
   protected readonly iconeAtual = this.iconesDoApp.atual;
@@ -104,6 +105,7 @@ export class Profile {
   protected readonly avisoPorEmail = signal(this.auth.usuario()?.avisos?.email ?? false);
   protected readonly avisoNoCelular = signal(this.auth.usuario()?.avisos?.push ?? false);
   protected readonly salvandoAvisos = signal(false);
+  protected readonly codigoDoWhatsapp = signal<{ codigo: string; link: string } | null>(null);
   protected readonly pessoas = inject(PessoasDaFamilia);
   protected readonly mostrarTudoAoParceiro = signal(
     this.auth.usuario()?.compartilhamento?.mostraTudoAoParceiro ?? false,
@@ -377,6 +379,35 @@ export class Profile {
     });
   }
 
+  /** O numero so liga quando a pessoa manda o codigo do proprio WhatsApp; "Ja mandei" confere. */
+  protected ligarWhatsapp(): void {
+    this.erro.set('');
+    this.users.ligarWhatsapp().subscribe({
+      next: (codigo) => this.codigoDoWhatsapp.set(codigo),
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
+    });
+  }
+
+  protected desligarWhatsapp(): void {
+    this.erro.set('');
+    this.users.desligarWhatsapp().subscribe({
+      next: () => this.recarregarPerfil(),
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
+    });
+  }
+
+  protected recarregarPerfil(): void {
+    this.users.meuPerfil().subscribe({
+      next: (usuario) => {
+        this.auth.atualizarUsuario(usuario);
+        if (usuario.avisos?.whatsapp) {
+          this.codigoDoWhatsapp.set(null);
+        }
+      },
+      error: (falha) => this.erro.set(mensagemDeErro(falha)),
+    });
+  }
+
   /** Cada pessoa decide o que o parceiro ve; a mudanca vale para ele no proximo login ou em minutos. */
   protected salvarCompartilhamento(): void {
     this.salvandoCompartilhamento.set(true);
@@ -436,6 +467,10 @@ export class Profile {
 
   protected escolherFundoPreto(ligado: boolean): void {
     this.temasDoApp.escolherFundoPreto(ligado);
+  }
+
+  protected escolherEnfeites(ligado: boolean): void {
+    this.temasDoApp.escolherEnfeites(ligado);
   }
 
   protected escolherTema(id: IdDoTema): void {

@@ -85,6 +85,31 @@ class ReceitasViewModelTest {
     }
 
     @Test
+    fun `edita a receita, confere antes de enviar e recarrega`() = runTest {
+        val montagem = montar(pasta.root, loja)
+        val receitas = montagem.receitas()
+        val ana = receitas.estado.esperar { it.lista != null && it.temCompanhia }.lista!!.first { it.descricao == "Salário Ana" }
+
+        receitas.abrirEdicao(ana)
+        assertEquals(ana.descricao, receitas.estado.value.edicao!!.descricao)
+        receitas.mudarDescricaoDaEdicao("  ")
+        receitas.salvarEdicao()
+        assertEquals(MensagemDeErro.DoApp(R.string.receita_falta_descricao), receitas.estado.value.edicao!!.erro)
+        assertTrue(montagem.pedidos("PUT").isEmpty())
+
+        receitas.mudarDescricaoDaEdicao("Salário Ana (ajustado)")
+        receitas.mudarValorDaEdicao(BigDecimal("6100"))
+        receitas.salvarEdicao()
+        val depois = receitas.estado.esperar { it.lista?.any { r -> r.descricao == "Salário Ana (ajustado)" } == true }
+        assertNull(depois.edicao)
+        assertEquals(Aviso(R.string.receitas_salva), depois.aviso)
+        assertEquals(0, depois.lista!!.first { it.id == ana.id }.valor.compareTo(BigDecimal("6100")))
+        val put = montagem.pedidos("PUT").single()
+        assertTrue(put, put.startsWith("PUT /api/incomes/${ana.id} "))
+        assertTrue(put, "\"descricao\":\"Salário Ana (ajustado)\"" in put && "\"valor\":6100" in put)
+    }
+
+    @Test
     fun `erro ao apagar aparece e nada muda`() = runTest {
         val montagem = montar(pasta.root, loja)
         val recusa = object : ServicoDeFinancas by montagem.rede.financas {

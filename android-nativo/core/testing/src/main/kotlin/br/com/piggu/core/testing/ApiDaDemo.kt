@@ -938,6 +938,18 @@ class ApiDaDemo(
             ).also { estado.receitas += it }
         }
         rota("DELETE", "/incomes/receivables/{id}") { remover(estado.aReceber, it.id) }
+        rota("PUT", "/incomes/{id}") { p ->
+            conferirValor(p.corpo.dinheiro("valor"), TETO_DA_RECEITA)
+            conferirData(p.corpo.texto("data"))
+            exigir(estado.receitas.achar(p.id), "Receita não encontrada.").apply {
+                this["data"] = p.corpo["data"]
+                this["descricao"] = p.corpo["descricao"]
+                this["categoria"] = p.corpo.texto("categoria")?.ifEmpty { null } ?: "Outros"
+                this["valor"] = p.corpo.dinheiro("valor")
+                // Nulo não muda (Compartilhamento.muda do backend).
+                (p.corpo["compartilhado"] as? JsonPrimitive)?.booleanOrNull?.let { this["compartilhado"] = it }
+            }
+        }
         rota("DELETE", "/incomes/{id}") { remover(estado.receitas, it.id) }
 
         // Relatórios

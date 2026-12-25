@@ -34,6 +34,16 @@ final class TopoETecladoUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Nova receita"].waitForExistence(timeout: 5))
     }
 
+    /// "Foto do recibo" abre o gasto ja na camera; o simulador nao le texto pela camera, entao
+    /// aqui a folha abre no formulario, o mesmo caminho de um aparelho sem o leitor.
+    @MainActor
+    func testMaisFotoDoReciboAbreOGasto() {
+        let app = abrirApp()
+        app.buttons["Lançar"].firstMatch.tap()
+        app.buttons["Foto do recibo"].tap()
+        XCTAssertTrue(app.navigationBars["Lançar gasto"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testBuscaAbreOGasto() {
         let app = abrirApp()

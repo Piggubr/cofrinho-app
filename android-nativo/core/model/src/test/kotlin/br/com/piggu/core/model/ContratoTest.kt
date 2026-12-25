@@ -19,7 +19,7 @@ class ContratoTest {
         Triple("identity", "UserResponse", Usuario.serializer()),
         Triple("identity", "Preferencias", Preferencias.serializer()),
         Triple("identity", "Avisos", Avisos.serializer()),
-        Triple("identity", "AvisosRequest", Avisos.serializer()),
+        Triple("identity", "AvisosRequest", PedidoDeAvisos.serializer()),
         Triple("identity", "Compartilhamento", Compartilhamento.serializer()),
         Triple("identity", "TokenResponse", ParDeTokens.serializer()),
         Triple("identity", "FamiliaResponse", Familia.serializer()),
@@ -168,6 +168,8 @@ class ContratoTest {
         "identity/TrocaResponse",
         // O site informa o CPF por /me/pais.
         "identity/CpfRequest",
+        // O número do WhatsApp é ligado pelo Perfil do site (D-206).
+        "identity/CodigoDoWhatsapp",
         // Envio de arquivo solto: as telas mandam a foto junto do lugar, do item ou do feed.
         "media/AssetUploadRequest",
     )

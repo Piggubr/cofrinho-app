@@ -178,36 +178,116 @@
   </div>
   <p i18n class="linha-detalhe">Total: {{ total() | moeda }}</p>
   @for (receita of receitas(); track receita.id) {
-    <div class="linha">
-      <div>
-        <p class="linha-titulo">{{ receita.descricao }}</p>
-        <p class="linha-detalhe">
-          {{ receita.data | dataBr }} · {{ receita.categoria }}
-          @if (receita.compartilhado) {
-            <ng-container i18n>· compartilhada</ng-container>
-          }
-          @if (receita.usuario !== eu() && pessoas.temCompanhia()) {
-            <ng-container i18n>· de {{ pessoas.nome(receita.usuario) }}</ng-container>
-          }
-        </p>
+    @if (emEdicao() === receita.id) {
+      <div class="linha-de-campos item-conferido">
+        <div class="campo">
+          <label i18n [for]="'edDesc' + receita.id">Descrição</label>
+          <input
+            [id]="'edDesc' + receita.id"
+            type="text"
+            maxlength="200"
+            [ngModel]="descricaoEditada()"
+            (ngModelChange)="descricaoEditada.set($event)"
+          />
+        </div>
+        <div class="campo">
+          <label i18n [for]="'edCat' + receita.id">Categoria</label>
+          <select
+            [id]="'edCat' + receita.id"
+            [ngModel]="categoriaEditada()"
+            (ngModelChange)="categoriaEditada.set($event)"
+          >
+            @for (opcao of opcoesDeCategoria(); track opcao) {
+              <option [value]="opcao">{{ opcao }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label i18n [for]="'edVal' + receita.id">Valor</label>
+          <input
+            appValor
+            [id]="'edVal' + receita.id"
+            [ngModel]="valorEditado()"
+            (ngModelChange)="valorEditado.set($event)"
+          />
+        </div>
+        <div class="campo">
+          <label i18n [for]="'edData' + receita.id">Data</label>
+          <input
+            [id]="'edData' + receita.id"
+            type="date"
+            [ngModel]="dataEditada()"
+            (ngModelChange)="dataEditada.set($event)"
+          />
+        </div>
+        @if (podeCompartilhar(receita)) {
+          <label class="campo alinhado">
+            <input
+              type="checkbox"
+              [checked]="compartilhadaEditada()"
+              (change)="compartilhadaEditada.set($any($event.target).checked)"
+            />
+            <span i18n>Compartilhada</span>
+          </label>
+        }
+        <div class="campo alinhado">
+          <button
+            i18n
+            type="button"
+            class="botao pequeno"
+            (click)="salvarEdicao(receita)"
+            [disabled]="salvando()"
+          >
+            Salvar
+          </button>
+          <button i18n type="button" class="botao contorno pequeno" (click)="cancelarEdicao()">
+            Cancelar
+          </button>
+        </div>
       </div>
-      <div class="linha-acoes">
-        <strong>{{ receita.valor | moeda }}</strong>
-        @if (!receita.compartilhado || receita.usuario === eu()) {
+    } @else {
+      <div class="linha">
+        <div>
+          <p class="linha-titulo">{{ receita.descricao }}</p>
+          <p class="linha-detalhe">
+            {{ receita.data | dataBr }} · {{ receita.categoria }}
+            @if (receita.compartilhado) {
+              <ng-container i18n>· compartilhada</ng-container>
+            }
+            @if (receita.usuario !== eu() && pessoas.temCompanhia()) {
+              <ng-container i18n>· de {{ pessoas.nome(receita.usuario) }}</ng-container>
+            }
+          </p>
+        </div>
+        <div class="linha-acoes">
+          <strong>{{ receita.valor | moeda }}</strong>
           <button
             type="button"
-            class="botao icone-so perigo"
-            (click)="excluir(receita)"
-            aria-label="Apagar"
+            class="botao icone-so fantasma"
+            (click)="abrirEdicao(receita)"
+            aria-label="Editar"
             i18n-aria-label
-            title="Apagar"
+            title="Editar"
             i18n-title
           >
-            <app-icone nome="lixeira" [tamanho]="18" />
+            <app-icone nome="lapis" [tamanho]="18" />
           </button>
-        }
+          @if (!receita.compartilhado || receita.usuario === eu()) {
+            <button
+              type="button"
+              class="botao icone-so perigo"
+              (click)="excluir(receita)"
+              aria-label="Apagar"
+              i18n-aria-label
+              title="Apagar"
+              i18n-title
+            >
+              <app-icone nome="lixeira" [tamanho]="18" />
+            </button>
+          }
+        </div>
       </div>
-    </div>
+    }
   } @empty {
     <app-vazio icone="entrada" i18n-titulo titulo="Nenhuma receita neste mês">
       <p i18n>Salário, freela, um pix de volta: tudo que entra conta para a sobra do mês.</p>
