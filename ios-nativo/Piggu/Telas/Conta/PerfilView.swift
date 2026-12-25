@@ -9,6 +9,7 @@ struct PerfilView: View {
     @Environment(\.paleta) private var paleta
     @Environment(TravaDoApp.self) private var trava
     @AppStorage(Tema.chave) private var tema = Tema.chiclete
+    @AppStorage(Enfeites.chave) private var enfeites = true
     @AppStorage(ModoDeAparencia.chave) private var modo = ModoDeAparencia.automatico
     @AppStorage(ModoDeAparencia.chaveFundoPreto) private var fundoPreto = false
     @AppStorage(PrincipalView.chaveEsconderAbas) private var esconderAbas = false
@@ -267,10 +268,11 @@ struct PerfilView: View {
             if #available(iOS 26, *) {
                 Toggle("Esconder a barra de abas ao rolar", isOn: $esconderAbas)
             }
+            Toggle("Enfeites de fim de ano", isOn: $enfeites)
         } header: {
             Text("Aparência")
         } footer: {
-            Text("No automático o Piggu segue o modo claro ou escuro do aparelho. O fundo preto economiza bateria em telas OLED. Vale para este aparelho.")
+            Text("No automático o Piggu segue o modo claro ou escuro do aparelho. O fundo preto economiza bateria em telas OLED. Os enfeites aparecem no Natal e no Ano Novo. Vale para este aparelho.")
         }
         .listRowBackground(paleta.superficie)
     }

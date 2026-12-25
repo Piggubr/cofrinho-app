@@ -72,6 +72,7 @@ private struct TopoDoPiggu<Antes: View>: ViewModifier {
             .frame(width: 44, height: 44)
             .clipShape(Circle())
             .bolhaDeVidro()
+            .overlay(alignment: .topTrailing) { ChapeuDaMarca().offset(x: 7, y: -9) }
             .contentShape(Circle())
             .onTapGesture { abrirRota(.aba(.painel)) }
             .accessibilityElement(children: .ignore)

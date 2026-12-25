@@ -57,6 +57,8 @@ struct PrincipalView: View {
                     avisar(mensagem)
                 }
             }
+            // Neve e confete de fim de ano (D-208), por cima de tudo e sem receber toque.
+            .overlay { EnfeitesNaTela() }
             .overlay(alignment: .top) {
                 if let aviso {
                     AvisoFlutuante(texto: aviso)
