@@ -1,11 +1,5 @@
 package br.com.piggu.app
 
-import br.com.piggu.feature.receitas.FormularioDeReceitaViewModel
-import br.com.piggu.feature.gastos.formulario.FormularioDeGastoViewModel
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -24,36 +18,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import br.com.piggu.feature.gastos.formulario.FormularioDeGasto
-import br.com.piggu.feature.receitas.TelaDeReceitas
-import br.com.piggu.feature.relatorios.TelaDeRelatorios
-import br.com.piggu.feature.receitas.FormularioDeReceita
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ExperimentalMaterial3Api
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
-import br.com.piggu.feature.assistente.assistente.FolhaDoAssistente
-import br.com.piggu.feature.assistente.busca.BuscaGlobal
-import br.com.piggu.core.ui.formatos.lerValor
-import br.com.piggu.app.navegacao.lerLink
-import br.com.piggu.app.moldura.gruposVisiveis
-import br.com.piggu.app.moldura.ITENS_DO_MENU
-import br.com.piggu.app.moldura.AbaDeLancamentos
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -66,38 +53,55 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import br.com.piggu.core.ui.FOLGA_DO_LANCAR
+import br.com.piggu.app.moldura.AbaDeLancamentos
+import br.com.piggu.app.moldura.ITENS_DO_MENU
 import br.com.piggu.app.moldura.Moldura
 import br.com.piggu.app.moldura.PerfilDaMoldura
 import br.com.piggu.app.moldura.TelaDoMais
 import br.com.piggu.app.moldura.TourAberto
+import br.com.piggu.app.moldura.gruposVisiveis
 import br.com.piggu.app.navegacao.Destino
 import br.com.piggu.app.navegacao.Tela
+import br.com.piggu.app.navegacao.lerLink
 import br.com.piggu.core.designsystem.ModoDeCor
 import br.com.piggu.core.designsystem.PigguTheme
 import br.com.piggu.core.ui.AbaEmBreve
+import br.com.piggu.core.ui.ConfeteNaTela
+import br.com.piggu.core.ui.FOLGA_DO_LANCAR
 import br.com.piggu.core.ui.HumorDoPorquinho
+import br.com.piggu.core.ui.LocalAbrirCaminho
+import br.com.piggu.core.ui.NeveNaTela
 import br.com.piggu.core.ui.Porquinho
+import br.com.piggu.core.ui.formatos.lerValor
 import br.com.piggu.core.ui.lembrarAbrirNoSite
+import br.com.piggu.core.ui.menosMovimento
+import br.com.piggu.feature.assistente.assistente.FolhaDoAssistente
+import br.com.piggu.feature.assistente.busca.BuscaGlobal
+import br.com.piggu.feature.gastos.formulario.FormularioDeGasto
+import br.com.piggu.feature.gastos.formulario.FormularioDeGastoViewModel
 import br.com.piggu.feature.gastos.lista.TelaDeGastos
 import br.com.piggu.feature.login.AvisoDeConfirmarEmail
 import br.com.piggu.feature.painel.PainelScreen
 import br.com.piggu.feature.painel.TelaDoPainel
 import br.com.piggu.feature.planejar.TelaDoPlanejar
+import br.com.piggu.feature.receitas.FormularioDeReceita
+import br.com.piggu.feature.receitas.FormularioDeReceitaViewModel
+import br.com.piggu.feature.receitas.TelaDeReceitas
+import br.com.piggu.feature.relatorios.TelaDeRelatorios
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.merge
-import br.com.piggu.core.ui.LocalAbrirCaminho
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 
 /** Troca de aba deixando o Painel na base: o voltar de qualquer aba leva ao Painel e, de lá, sai do app. */
 fun MutableList<NavKey>.irPara(aba: NavKey) {
@@ -174,6 +178,18 @@ fun PigguApp(
                 val todosOsLinks = remember(linksDepoisDaTrava) { merge(linksDepoisDaTrava, caminhosDoApp) }
                 CompositionLocalProvider(LocalAbrirCaminho provides { caminho -> lerLink(caminho, ::lerValor)?.let(caminhosDoApp::tryEmit) ?: abrirNoSite(caminho) }) {
                     AppLogado(raiz.perfil, todosOsLinks, avisos, abrirNoSite, viewModel::sair)
+                }
+                // Neve e confete de fim de ano (D-208), por cima das telas e abaixo da trava; sem toque.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.voltou() }
+                if (!menosMovimento()) {
+                    val confete by viewModel.confete.collectAsStateWithLifecycle()
+                    // Só com o app destravado e à vista: atrás da trava o confete passaria sem ninguém ver.
+                    LifecycleResumeEffect(trava.travado) {
+                        if (trava.travado == false) viewModel.pedirConfete()
+                        onPauseOrDispose {}
+                    }
+                    if (estado.neve) NeveNaTela()
+                    if (confete) ConfeteNaTela()
                 }
                 if (trava.travado == true) TelaDeTrava(travaViewModel::desbloqueou)
             }

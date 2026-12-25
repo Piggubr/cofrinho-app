@@ -24,6 +24,7 @@ import br.com.piggu.core.data.ehPremium
 import br.com.piggu.core.data.mesAtual
 import br.com.piggu.core.data.modulosLigados
 import br.com.piggu.core.datastore.PainelDoAparelho
+import br.com.piggu.core.datastore.PreferenciasDoAparelho
 import br.com.piggu.core.model.AReceber
 import br.com.piggu.core.model.AlertaDoOrcamento
 import br.com.piggu.core.model.Cofrinho
@@ -54,6 +55,7 @@ import br.com.piggu.core.network.ServicoDeFinancas
 import br.com.piggu.core.network.ServicoDeIdentidade
 import br.com.piggu.core.network.mensagemDeErro
 import br.com.piggu.core.ui.Visao
+import br.com.piggu.core.ui.enfeitesDe
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -148,6 +150,8 @@ data class EstadoDoPainel(
     val atualizando: Boolean = false,
     val blocos: List<BlocoDoPainel> = PainelOrganizado.padrao,
     val guia: EstadoDoGuia = EstadoDoGuia(),
+    /** Cartão "Meta para AAAA" do Ano Novo (D-208): o ano, com os enfeites ligados e o cartão aberto. */
+    val anoDaMeta: Int? = null,
     val resumo: ResumoDoMes? = null,
     val avisos: AvisosDoMes = AvisosDoMes(),
     /** Nulo enquanto carrega. */
@@ -248,6 +252,8 @@ data class EstadoDoPainel(
     val moedaFeita: Boolean get() = guia.moeda == true
     val passosFeitos: Int get() = listOf(moedaFeita, temLimite, temGasto).count { it }
     val mostraGuia: Boolean get() = nucleo != null && !ehMembro && guia.fechado != true && !(temLimite && temGasto)
+    /** Só com o cartão dos objetivos no Painel (o membro não o tem), para o botão levar a algum lugar. */
+    val mostraMetaDoAno: Boolean get() = nucleo != null && anoDaMeta != null && IdDoBloco.Objetivos in cartoes
     val moedasDoGuia: List<String> get() = (listOfNotNull(moeda) + MOEDAS_DO_GUIA).distinct()
 
     /** Espelha o backend: o gratuito tem um objetivo (o que o parceiro compartilhou não conta). */
@@ -297,6 +303,7 @@ class PainelViewModel @Inject constructor(
     private val estiloDeVida: ServicoDeEstiloDeVida,
     private val identidade: ServicoDeIdentidade,
     private val aparelho: PainelDoAparelho,
+    private val preferencias: PreferenciasDoAparelho,
     lancamentos: Lancamentos,
     rede: MonitorDeRede,
     private val relogio: Clock,
@@ -329,6 +336,11 @@ class PainelViewModel @Inject constructor(
         }
         viewModelScope.launch { aparelho.ordem(pessoa).collect { json -> estadoAtual.update { it.copy(blocos = PainelOrganizado.ordemValida(json)) } } }
         viewModelScope.launch { aparelho.guia(pessoa).collect { json -> estadoAtual.update { it.copy(guia = EstadoDoGuia.deJson(json)) } } }
+        viewModelScope.launch {
+            val ano = enfeitesDe(LocalDate.now(relogio)).anoDaMeta
+            combine(preferencias.enfeites, preferencias.metaAnoFechado) { ligados, fechado -> ano.takeIf { ligados && it != fechado } }
+                .collect { anoDaMeta -> estadoAtual.update { it.copy(anoDaMeta = anoDaMeta) } }
+        }
         // Lançado pelo + ou pela fila com esta tela aberta: recarrega (a primeira leitura é só a inicial).
         viewModelScope.launch { lancamentos.versao.drop(1).collect { carregar() } }
         // O que está na fila sem internet já saiu do bolso: entra no gasto e no "Ainda dá" (BUG-010).
@@ -641,6 +653,14 @@ class PainelViewModel @Inject constructor(
             sessao.entrou(usuario)
             guardarGuia(estadoAtual.value.guia.copy(moeda = true))
         }
+    }
+
+    /** "Criar objetivo" do cartão da meta: o mesmo formulário do cartão dos objetivos. */
+    fun criarMetaDoAno() = novoObjetivo()
+
+    fun fecharMetaDoAno() {
+        val ano = estadoAtual.value.anoDaMeta ?: return
+        viewModelScope.launch { preferencias.fecharMeta(ano) }
     }
 
     fun pularGuia() {

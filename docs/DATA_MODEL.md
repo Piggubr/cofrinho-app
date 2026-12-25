@@ -275,6 +275,8 @@ E-mail único. `household_id` é chave estrangeira para `households`.
 | `locale` | texto(10) | sim (padrão `pt-BR`) | Idioma da interface |
 | `lifestyle_modules` | texto(200) | não | Telas de estilo de vida no menu, separadas por vírgula (`compras,lugares,filmes,fotos,premios,girls-math`). Nulo liga todas; vazio, nenhuma |
 | `alerts_by_email`, `alerts_by_push` | boolean | sim (padrão `false`) | Avisos fora do app (fatura, orçamento, conta fixa) |
+| `whatsapp` | varchar(20) | não | Número do WhatsApp ligado (como a Meta manda, só dígitos), único; nulo desligado. Ligado, recebe os avisos do dia lá (D-206) |
+| `whatsapp_code`, `whatsapp_code_expires_at` | varchar(12), timestamptz | não | Código para ligar o WhatsApp, válido por 15 minutos; único enquanto existe |
 | `shows_all_to` | uuid | não | Para quem a pessoa mostra tudo o que lança (o parceiro) |
 | `shares_by_default` | boolean | sim (padrão `false`) | Lançamentos novos começam como compartilhados |
 | `permissions` | jsonb | sim (padrão `{}`) | Herança do Apps Script; hoje só é lido (veja [Coisas que achei](#coisas-que-achei)) |

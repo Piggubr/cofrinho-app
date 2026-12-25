@@ -1,6 +1,6 @@
 package br.com.piggu.core.network
 
-import br.com.piggu.core.model.Avisos
+import br.com.piggu.core.model.PedidoDeAvisos
 import br.com.piggu.core.model.ConviteDaFamilia
 import br.com.piggu.core.model.EnderecoDePagamento
 import br.com.piggu.core.model.ErroDoApp
@@ -100,7 +100,7 @@ interface ServicoDeIdentidade {
     suspend fun salvarPreferencias(@Body pedido: PedidoDePreferencias): Usuario
 
     @PUT("auth/me/alerts")
-    suspend fun salvarAvisos(@Body avisos: Avisos): Usuario
+    suspend fun salvarAvisos(@Body avisos: PedidoDeAvisos): Usuario
 
     @PUT("auth/me/sharing")
     suspend fun salvarCompartilhamento(@Body pedido: PedidoDeCompartilhamento): Usuario
