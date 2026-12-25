@@ -196,6 +196,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-202](#d-202-banner-do-plano-gratuito-no-android-release-sem-ids-da-admob-sai-sem-banner) | Banner do plano gratuito no Android; release sem ids da AdMob sai sem banner | Valendo |
 | [D-203](#d-203-banner-do-plano-gratuito-no-ios-release-sem-id-do-banner-sai-sem-banner) | Banner do plano gratuito no iOS; Release sem id do banner sai sem banner | Valendo |
 | [D-204](#d-204-toda-subida-para-produção-leva-uma-versão-nova-xyz-no-arquivo-version) | Toda subida para produção leva uma versão nova X.Y.Z, no arquivo VERSION | Valendo |
+| [D-205](#d-205-foto-do-recibo-no--do-ios-abre-o-gasto-já-lendo-a-nota) | Foto do recibo no + do iOS abre o gasto já lendo a nota | Valendo |
 
 ---
 
@@ -1528,7 +1529,7 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Decisão: cada aba ganha o cabeçalho do site: o ícone do app que a pessoa escolheu no Perfil, à esquerda, ocupando uma bolha de vidro, sem o nome ao lado (volta ao Painel) e, à direita, a busca global (telas, gastos de todos os meses pelo servidor, lugares, filmes e compras) e o assistente de IA, numa folha, com a mesma autorização, os mesmos limites e a conversa só no aparelho por 30 dias (no cache, que sai ao sair da conta). Tocar fora de um campo ou arrastar a lista fecha o teclado no app inteiro. A trava abre numa janela própria, acima de qualquer folha, e fecha o teclado ao travar. As regras de categoria usam o mesmo campo do lançar gasto, com "+ Nova categoria…". A barra de abas fica sempre inteira, e encolher ao rolar vira um ajuste no Perfil, desligado.
 - Alternativas: uma aba própria para o assistente, que tirava espaço de outra aba; o botão OK sobre o teclado numérico, que o iOS 27 não mostrou numa folha (`ToolbarItemGroup(placement: .keyboard)`).
 - Consequências: o link de um gasto aceita o mês (`piggu://gastos?id=...&mes=aaaa-mm`); sem ele, continua o mês atual, como no Spotlight. Na demonstração o assistente responde com um texto de exemplo.
-- Onde ver: `ios-nativo/Piggu/Telas/Topo/`, `ios-nativo/Piggu/Core/Sistema/Janela.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`
+- Onde ver: `ios-nativo/Piggu/Telas/Topo/`, `ios-nativo/Piggu/Core/Sistema/Janela.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`, `ios-nativo/Piggu.xcodeproj/project.pbxproj` (`INFOPLIST_KEY_NSCameraUsageDescription`)
 
 ## D-098: O + do iOS nativo abre as opções, como no site
 - Data: 28/10/2026
@@ -1537,7 +1538,7 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Decisão: o + vira um menu com Lançar gasto e Lançar receita, de qualquer aba. A receita abre a mesma folha da aba Receitas, que agora busca a família ela mesma, para saber se mostra "Compartilhada". A foto do recibo fica para um PR à parte, porque precisa de câmera, permissão e consentimento, e no gasto o nativo já lê a nota pela câmera.
 - Alternativas: tocar no + lança gasto e segurar abre o menu, que é mais rápido para o gasto, mas esconde a receita; o + da aba Receitas lançar receita, que muda o botão conforme a aba.
 - Consequências: o gasto passa a pedir um toque a mais pelo +. O atalho, a Siri, o widget e o link `piggu://gasto` continuam abrindo o gasto direto.
-- Onde ver: `ios-nativo/Piggu/Core/Design/Vidro.swift` (`BotaoDeLancar`), `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`
+- Onde ver: `ios-nativo/Piggu/Core/Design/Vidro.swift` (`BotaoDeLancar`), `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`, `ios-nativo/Piggu.xcodeproj/project.pbxproj` (`INFOPLIST_KEY_NSCameraUsageDescription`)
 
 ## D-099: Mês que acompanha o puxar, barras por categoria num desenho só e vazios dos cartões no centro
 - Data: 28/10/2026
@@ -2177,3 +2178,14 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: tirar a versão do `backend/pom.xml` como fonte única, que obriga o CI e o site a ler XML do Maven; subir a versão sozinho no merge, pelo CI, que precisa de um token com permissão de push na `main` protegida e esconde de quem abre o PR qual versão sai; exigir uma etiqueta no PR, que fica fora do código; controlar também os apps nativos, que já têm a versão das lojas (`MARKETING_VERSION` e `versionName`, hoje 2.0.0), sobem por outro caminho e são comparados pelo gateway (D-201).
 - Consequências: todo PR da `develop` para a `main` precisa de um commit de versão antes; sem ele, o check fica vermelho e diz o comando. Depois de um hotfix, o PR da `main` para a `develop` leva a versão nova junto. As Releases antigas ficam com o nome por data; as novas são `v1.0.0`, `v1.0.1`... Os apps nativos continuam com a própria versão e o próprio número de build. Os checks obrigatórios mudaram: acrescentar "Versao do projeto" nas regras da `main` e da `develop` no GitHub (`docs/branches.md`).
 - Onde ver: `VERSION`, `scripts/conferir-versao.sh`, `scripts/subir-versao.sh`, `.github/workflows/ci.yml` (jobs "Versao do projeto" e "Versao e notas"), `.github/rulesets/main.json`, `.github/rulesets/develop.json`, `docs/branches.md`, [implantação, seção 8, "Versões"](implantacao-producao.md#8-deploy-automático-pelo-github-actions)
+
+## D-205: Foto do recibo no + do iOS abre o gasto já lendo a nota
+- Data: 16/12/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu (item do roadmap); o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a D-098 deixou a terceira opção do + do site, "Foto do recibo", para um PR à parte. O lançar gasto do iOS já lê a nota pela câmera ("Ler a nota pela câmera", `LeitorDeNota`, com o `DataScannerViewController` do VisionKit no próprio aparelho, sem enviar a foto a ninguém, então sem consentimento do Gemini).
+- Decisão: o + ganha "Foto do recibo", com o símbolo `camera`, como o ícone do site. A opção abre a mesma folha de lançar gasto com `PedidoDeLancamento(lerNota: true)`, e a folha abre a câmera ao aparecer, no lugar de pôr o foco no valor. A leitura, a permissão da câmera e o preenchimento são os que o gasto já tinha. Onde o aparelho não lê texto pela câmera (`LeitorDeNota.disponivel` falso: sem suporte, câmera negada ou no simulador), a opção continua no menu e abre o formulário com o foco no valor, como "Lançar gasto". O texto do pedido de câmera (`NSCameraUsageDescription`) passa a citar a leitura da nota, que já usava a câmera sem dizer.
+- Alternativas: esconder a opção onde o leitor não existe, que deixa o menu diferente do site e não dá para testar no simulador; mandar a foto ao leitor do servidor como o site faz, que traria câmera nova, envio da imagem e consentimento, para o mesmo resultado que o leitor do aparelho já dá.
+- Consequências: o iOS lê a nota no aparelho e o site lê no servidor, então o que cada um acha no mesmo cupom pode diferir. Com a câmera negada, quem toca em "Foto do recibo" cai no formulário sem aviso. O teste de interface cobre só a abertura da folha, porque o simulador não tem o leitor; a câmera abrindo direto foi conferida só no código.
+- Onde ver: `ios-nativo/Piggu/Core/Design/Vidro.swift` (`BotaoDeLancar`), `ios-nativo/Piggu/Telas/PrincipalView.swift`, `ios-nativo/Piggu/Telas/LancarGastoView.swift`, `ios-nativo/PigguUITests/TopoETecladoUITests.swift`, `ios-nativo/Piggu.xcodeproj/project.pbxproj` (`INFOPLIST_KEY_NSCameraUsageDescription`)

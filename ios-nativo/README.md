@@ -42,8 +42,8 @@ O esquema **PigguUITests** tem cinco testes:
   TEST_RUNNER_PIGGU_ESCURO=1 TEST_RUNNER_PIGGU_PAISAGEM=1 TEST_RUNNER_PIGGU_TELAS="painel gastos"
   xcodebuild ... -only-testing:PigguUITests/PrintsUITests test` (todos opcionais, menos a pasta).
   Em lotes de até 5 telas: o teste longo demais é encerrado pelo simulador.
-- `TopoETecladoUITests`: tocar fora fecha o teclado do lançar gasto, a busca do topo abre um
-  gasto e o assistente (na demonstração, com resposta de exemplo) pede a autorização, responde e
+- `TopoETecladoUITests`: tocar fora fecha o teclado do lançar gasto, o + lança receita e abre
+  a foto do recibo, a busca do topo abre um gasto e o assistente (na demonstração, com resposta de exemplo) pede a autorização, responde e
   abre a tela sugerida.
 - `GirarUITests`: deitar e voltar o iPhone não perde a folha de lançar, o valor digitado nem a
   tela aberta no Mais (a troca de tamanho do iPhone Duo, D-141).
@@ -275,8 +275,9 @@ compila e roda os testes num simulador de iPhone (`.github/workflows/ios-nativo.
 - **Conectar banco** (D-091): o app pede o token da Pluggy com a autorização da pessoa e abre a
   página `/conectar-banco` do site num `ASWebAuthenticationSession` efêmero, nunca num WebView; o
   banco conectado volta em `piggu://banco-conectado?item=...`.
-- **Botão +**: abre as opções do site, Lançar gasto e Lançar receita (a mesma folha da aba
-  Receitas), de qualquer aba (D-098). A foto do recibo do site ainda não veio.
+- **Botão +**: abre as opções do site, Lançar gasto, Lançar receita (a mesma folha da aba
+  Receitas) e Foto do recibo, de qualquer aba (D-098). A foto do recibo abre o lançar gasto já
+  com a câmera lendo a nota; onde o aparelho não lê, abre o formulário (D-205).
 - **Lançar gasto** (opção do +): o lançamento rápido do site: valor com vírgula (`12,50`,
   `1.234,56`) e aviso de preço acima da média, categoria (Automática ou nova), descrição, cartão
   ou débito/Pix com a conta (a última fica de padrão), a fatura em que a compra cai, à vista,
