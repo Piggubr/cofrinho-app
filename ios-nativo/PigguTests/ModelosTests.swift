@@ -157,6 +157,17 @@ struct ModelosTests {
         #expect((itens.first?["valor"] as? NSNumber)?.decimalValue == Decimal(string: "42.5"))
     }
 
+    @Test func edicaoDeReceitaSoLevaOCompartilhadoDeQuemLancou() throws {
+        let deOutro = EdicaoDeReceita(data: "2026-10-05", descricao: "Salário", categoria: "Salário", valor: 3500)
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(deOutro)) as? [String: Any]
+        #expect(json?["compartilhado"] == nil)
+        #expect(json?.count == 4)
+        var minha = deOutro
+        minha.compartilhado = true
+        let comCompartilhado = try JSONSerialization.jsonObject(with: JSONEncoder().encode(minha)) as? [String: Any]
+        #expect(comCompartilhado?["compartilhado"] as? Bool == true)
+    }
+
     @Test func lancamentoSoLevaOQueFoiPreenchido() throws {
         let pedido = NovoLancamento(
             data: "2026-10-27", origem: "Manual",

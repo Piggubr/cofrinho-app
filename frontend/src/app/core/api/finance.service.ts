@@ -205,6 +205,21 @@ export class FinanceService extends ApiBase {
     return this.http.delete<void>(this.url(`/incomes/receivables/${id}`));
   }
 
+  /** @param compartilhado ausente mantem como esta; so quem lancou muda */
+  editarReceita(
+    id: string,
+    receita: Omit<Receita, 'id' | 'usuario' | 'compartilhado'>,
+    compartilhado?: boolean,
+  ): Observable<Receita> {
+    return this.http.put<Receita>(this.url(`/incomes/${id}`), {
+      data: receita.data,
+      descricao: receita.descricao,
+      categoria: receita.categoria,
+      valor: receita.valor,
+      ...(compartilhado === undefined ? {} : { compartilhado }),
+    });
+  }
+
   excluirReceita(id: string): Observable<void> {
     return this.http.delete<void>(this.url(`/incomes/${id}`));
   }

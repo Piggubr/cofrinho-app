@@ -7,18 +7,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -40,17 +43,17 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -63,12 +66,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.window.core.layout.WindowSizeClass
 import br.com.piggu.app.R
 import br.com.piggu.app.navegacao.Tela
 import br.com.piggu.core.designsystem.Icone
 import br.com.piggu.core.designsystem.R as Icones
+import br.com.piggu.core.ui.Chapeu
+import br.com.piggu.core.ui.ChapeuDoPiggu
 
 /** O que a moldura mostra da pessoa e da conta. */
 data class PerfilDaMoldura(
@@ -89,6 +93,8 @@ data class PerfilDaMoldura(
     @param:DrawableRes val marca: Int? = null,
     /** O banner do plano gratuito no Painel e nos Lançamentos (D-180, `deveMostrarAnuncios`). */
     val mostraAnuncios: Boolean = false,
+    /** Gorro ou chapéu de festa no porquinho do topo (D-208); nulo é sem enfeite. */
+    val chapeu: Chapeu? = null,
 )
 
 /** Como o menu aparece pela largura da janela (WindowSizeClass). */
@@ -237,7 +243,11 @@ private fun Topo(perfil: PerfilDaMoldura, demo: Boolean, irAoPainel: () -> Unit,
         // A faixa da demonstração já desce da barra de status: o topo não soma a folga de novo.
         windowInsets = if (demo) TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal) else TopAppBarDefaults.windowInsets,
         navigationIcon = {
-            IconButton(irAoPainel) { MarcaDoApp(Modifier.size(36.dp), stringResource(R.string.voltar_ao_painel), perfil.marca) }
+            // O chapéu de fim de ano fica fora do botão, que recorta o que passa do círculo (D-208).
+            Box {
+                IconButton(irAoPainel) { MarcaDoApp(Modifier.size(36.dp), stringResource(R.string.voltar_ao_painel), perfil.marca) }
+                perfil.chapeu?.let { ChapeuDoPiggu(it, Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = 1.dp)) }
+            }
         },
         title = {
             perfil.cotacao?.let { cotacao ->

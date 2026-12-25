@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -28,6 +29,27 @@ class PreferenciasDoAparelho(private val dados: DataStore<Preferences>) {
 
     /** A cor Premium voltou ao padrão porque o Premium acabou; sai depois que o aviso aparece. */
     val voltouAoPadrao: Flow<Boolean> = dados.data.map { it[VOLTOU] ?: false }
+
+    /** Enfeites de fim de ano (D-208): ligados até a pessoa desligar. */
+    val enfeites: Flow<Boolean> = dados.data.map { it[ENFEITES] ?: true }
+
+    /** Ano em que o confete já saiu; 0 é nunca. */
+    val confeteAno: Flow<Int> = dados.data.map { it[CONFETE_ANO] ?: 0 }
+
+    /** Ano do cartão "Meta para AAAA" que a pessoa fechou; 0 é nenhum. */
+    val metaAnoFechado: Flow<Int> = dados.data.map { it[META_ANO_FECHADO] ?: 0 }
+
+    suspend fun mudarEnfeites(ligados: Boolean) {
+        dados.edit { it[ENFEITES] = ligados }
+    }
+
+    suspend fun marcarConfete(ano: Int) {
+        dados.edit { it[CONFETE_ANO] = ano }
+    }
+
+    suspend fun fecharMeta(ano: Int) {
+        dados.edit { it[META_ANO_FECHADO] = ano }
+    }
 
     suspend fun mudarCor(id: String) {
         dados.edit { it[COR] = id }
@@ -79,6 +101,9 @@ class PreferenciasDoAparelho(private val dados: DataStore<Preferences>) {
         val VOLTOU = booleanPreferencesKey("piggu_personalizacao_voltou")
         val CORES_DO_CELULAR = booleanPreferencesKey("cores_do_celular")
         val FUNDO_PRETO = booleanPreferencesKey("piggu_fundo_preto")
+        val ENFEITES = booleanPreferencesKey("piggu_enfeites")
+        val CONFETE_ANO = intPreferencesKey("piggu_confete_ano")
+        val META_ANO_FECHADO = intPreferencesKey("piggu_meta_ano_fechado")
         // A mesma chave do UserDefaults do iOS.
         val TRAVAR = booleanPreferencesKey("piggu_trava_biometrica")
         val ESCONDER_NOS_RECENTES = booleanPreferencesKey("esconder_nos_recentes")

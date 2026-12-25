@@ -165,6 +165,11 @@
     <string name="guia_lancar">Lançar gasto</string>
     <string name="guia_importar">Importar extrato</string>
     <string name="guia_pular">Pular o guia</string>
+    <!-- Ano Novo (D-208) -->
+    <string name="meta_do_ano_titulo">Meta para %1$s</string>
+    <string name="meta_do_ano_texto">Ano novo, cofrinho novo. Que tal um objetivo para guardar dinheiro este ano?</string>
+    <string name="meta_do_ano_criar">Criar objetivo</string>
+    <string name="meta_do_ano_fechar">Fechar</string>
     <string name="guia_feito">feito</string>
 
     <string name="apagar">Apagar</string>

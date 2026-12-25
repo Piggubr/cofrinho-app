@@ -349,6 +349,12 @@ struct DadosDaDemonstracao {
             return (200, receita)
         case ("DELETE", _) where partes.count == 3 && partes[1] == "receivables":
             return remover(&aReceber)
+        case ("PUT", _) where partes.count == 2 && partes[0] == "incomes":
+            guard let indice = receitas.firstIndex(where: { $0["id"] as? String == partes[1] }) else { return (404, nil) }
+            for chave in ["data", "descricao", "categoria", "valor", "compartilhado"] where corpo[chave] != nil {
+                receitas[indice][chave] = corpo[chave]
+            }
+            return (200, receitas[indice])
         case ("DELETE", _) where partes.count == 2 && partes[0] == "incomes":
             return remover(&receitas)
         case ("DELETE", _) where partes.count == 2 && partes[0] == "bills":

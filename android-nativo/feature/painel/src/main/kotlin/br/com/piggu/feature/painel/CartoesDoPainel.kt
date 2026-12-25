@@ -859,3 +859,20 @@ private fun Passo(titulo: String, feito: Boolean, conteudo: @Composable ColumnSc
 /** "Real brasileiro (BRL)", como o Intl.DisplayNames do site. */
 private fun nomeDaMoeda(codigo: String): String =
     runCatching { "${Currency.getInstance(codigo).getDisplayName(PtBr).replaceFirstChar { it.titlecase(PtBr) }} ($codigo)" }.getOrDefault(codigo)
+
+/** "Meta para AAAA" do Ano Novo (D-208): leva ao formulário de objetivo; no gratuito que já tem um, ao Premium. */
+@Composable
+internal fun CartaoDaMetaDoAno(estado: EstadoDoPainel, criar: () -> Unit, fechar: () -> Unit, abrirTela: (String) -> Unit, modifier: Modifier) {
+    val ano = estado.anoDaMeta ?: return
+    CartaoBase(stringResource(R.string.meta_do_ano_titulo, ano.toString()), modifier, extra = {
+        IconButton(fechar) { Icon(painterResource(Icone.Fechar.desenho), stringResource(R.string.meta_do_ano_fechar)) }
+    }) {
+        Detalhe(stringResource(R.string.meta_do_ano_texto))
+        if (estado.podeCriarObjetivo) {
+            OutlinedButton(criar) { Text(stringResource(R.string.meta_do_ano_criar)) }
+        } else {
+            Detalhe(stringResource(R.string.objetivo_convite))
+            OutlinedButton({ abrirTela("/plano") }) { Text(stringResource(R.string.objetivo_conhecer_premium)) }
+        }
+    }
+}

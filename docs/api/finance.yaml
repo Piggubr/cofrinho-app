@@ -1632,7 +1632,7 @@ paths:
         required: true
         schema:
           type: number
-          maximum: 1000000.0
+          maximum: 1000000
           minimum: 0.01
       responses:
         "200":

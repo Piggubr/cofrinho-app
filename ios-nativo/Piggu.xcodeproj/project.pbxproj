@@ -405,7 +405,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.0.0;
@@ -422,7 +422,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.0.0;
@@ -505,13 +505,13 @@
 				CODE_SIGN_ENTITLEMENTS = Piggu/Piggu.entitlements;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Piggu/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Piggu;
-				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para a sua foto de perfil e a foto do que você não comprou no Girls Math.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para ler a nota dos seus gastos, para a sua foto de perfil e para a foto do que você não comprou no Girls Math.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "O Piggu usa o Face ID para travar o app, se você ligar isso no Perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -543,13 +543,13 @@
 				CODE_SIGN_ENTITLEMENTS = Piggu/Piggu.entitlements;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Piggu/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Piggu;
-				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para a sua foto de perfil e a foto do que você não comprou no Girls Math.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "O Piggu usa a câmera para ler a nota dos seus gastos, para a sua foto de perfil e para a foto do que você não comprou no Girls Math.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "O Piggu usa o Face ID para travar o app, se você ligar isso no Perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -577,7 +577,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.0.0;
@@ -595,7 +595,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.0.0;
@@ -613,7 +613,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PigguWidgets/PigguWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PigguWidgets/Info.plist;
@@ -639,7 +639,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PigguWidgets/PigguWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = H766LA27ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PigguWidgets/Info.plist;
