@@ -47,14 +47,14 @@
     <!-- Gera o contrato da API (docs/api) a partir dos controllers. A linha 3.0 e a do
          Spring Boot 4.0 (a 3.1 em diante ja e compilada contra o Boot 4.1). So liga no
          perfil dev e nos testes: em producao /v3/api-docs e o Swagger UI ficam desligados. -->
-    <springdoc.version>3.0.3</springdoc.version>
+    <springdoc.version>3.3.0</springdoc.version>
     <!-- Biblioteca oficial da Apple para conferir a compra no app (JWS do StoreKit 2 e
          App Store Server Notifications V2). D-094. -->
     <app-store-server-library.version>5.2.0</app-store-server-library.version>
     <!-- Cliente oficial da Google Play Developer API (subscriptionsv2.get e acknowledge) para
          conferir a compra no app Android, com a conta de servico pelo google-auth-library. -->
     <google-androidpublisher.version>v3-rev20260924-2.0.0</google-androidpublisher.version>
-    <google-auth.version>1.58.0</google-auth.version>
+    <google-auth.version>1.61.0</google-auth.version>
     <!-- Correcao de seguranca acima do que o Spring Boot 4.0.10 traz (revisao de 25/12/2026).
          Tomcat 11.0.29+: GHSA-hjgg-fgrg-v37h. Tirar quando o Boot trouxer esta versao ou maior.
          (O Jackson que o Boot 4.0.10 traz, 3.1.8 e 2.21.8, ja passa das correcoes de 12/10.) -->
