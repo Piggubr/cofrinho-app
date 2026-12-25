@@ -15,6 +15,12 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     Optional<UserAccount> findByEmail(String email);
 
+    Optional<UserAccount> findByWhatsapp(String whatsapp);
+
+    Optional<UserAccount> findByWhatsappAndActiveTrue(String whatsapp);
+
+    Optional<UserAccount> findByWhatsappCodeAndWhatsappCodeExpiresAtAfter(String codigo, Instant agora);
+
     /** So o hash, sem carregar a conta: o login confere a senha antes de travar a linha. */
     @Query("SELECT u.passwordHash FROM UserAccount u WHERE u.email = :email")
     Optional<String> senhaDe(@Param("email") String email);
@@ -48,7 +54,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     List<UUID> semAcessoDesde(@Param("limite") Instant limite);
 
     /** Quem pediu aviso fora do app e ve as financas da familia (o membro nao ve). */
-    @Query("SELECT u FROM UserAccount u WHERE u.active = true AND (u.alertsByEmail = true OR u.alertsByPush = true)"
+    @Query("SELECT u FROM UserAccount u WHERE u.active = true AND (u.alertsByEmail = true OR u.alertsByPush = true OR u.whatsapp IS NOT NULL)"
             + " AND u.role <> com.piggu.common.security.PigguRole.MEMBRO ORDER BY u.createdAt")
     List<UserAccount> comAvisosLigados();
 

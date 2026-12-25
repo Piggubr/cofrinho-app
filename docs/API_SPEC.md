@@ -124,6 +124,7 @@ rota responde `501` com o código `EM_BREVE`.
 |---|---|
 | Refresh token no corpo da resposta e aceito no corpo de `/api/auth/refresh`, `/api/auth/logout` e `/api/auth/me/senha` | **Pronto** (26/10/2026) |
 | Entrar com Apple | **Pronto** (26/10/2026). Revoga o token na Apple ao apagar a conta desde 29/10/2026 (D-142), quando o servidor tem `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_CHAVE` |
+| WhatsApp | **MVP** (18/12/2026, D-206). `POST /api/auth/me/whatsapp` devolve `codigo`, `link` (wa.me com "PIGGU código") e `validoAte` (15 min); `DELETE /api/auth/me/whatsapp` desliga. `avisos.whatsapp` no perfil diz se está ligado. `GET` e `POST /api/whatsapp/webhook` são da Meta, sem token: o POST é conferido pelo `X-Hub-Signature-256`. Sem as variáveis `WHATSAPP_*`, a geração do código responde `404` |
 | Push no Android | **Pronto** (27/10/2026). `POST /api/auth/me/devices` aceita `plataforma: "ANDROID"` com o token do FCM (guardado como veio), e o lembrete diário envia pela API HTTP v1 do FCM quando o servidor tem `FCM_CONTA_DE_SERVICO`. Token que o FCM diz não existir mais é apagado, como no iPhone (D-139) |
 
 ## Erros

@@ -42,8 +42,8 @@ O esquema **PigguUITests** tem cinco testes:
   TEST_RUNNER_PIGGU_ESCURO=1 TEST_RUNNER_PIGGU_PAISAGEM=1 TEST_RUNNER_PIGGU_TELAS="painel gastos"
   xcodebuild ... -only-testing:PigguUITests/PrintsUITests test` (todos opcionais, menos a pasta).
   Em lotes de até 5 telas: o teste longo demais é encerrado pelo simulador.
-- `TopoETecladoUITests`: tocar fora fecha o teclado do lançar gasto, a busca do topo abre um
-  gasto e o assistente (na demonstração, com resposta de exemplo) pede a autorização, responde e
+- `TopoETecladoUITests`: tocar fora fecha o teclado do lançar gasto, o + lança receita e abre
+  a foto do recibo, a busca do topo abre um gasto e o assistente (na demonstração, com resposta de exemplo) pede a autorização, responde e
   abre a tela sugerida.
 - `GirarUITests`: deitar e voltar o iPhone não perde a folha de lançar, o valor digitado nem a
   tela aberta no Mais (a troca de tamanho do iPhone Duo, D-141).
@@ -275,8 +275,9 @@ compila e roda os testes num simulador de iPhone (`.github/workflows/ios-nativo.
 - **Conectar banco** (D-091): o app pede o token da Pluggy com a autorização da pessoa e abre a
   página `/conectar-banco` do site num `ASWebAuthenticationSession` efêmero, nunca num WebView; o
   banco conectado volta em `piggu://banco-conectado?item=...`.
-- **Botão +**: abre as opções do site, Lançar gasto e Lançar receita (a mesma folha da aba
-  Receitas), de qualquer aba (D-098). A foto do recibo do site ainda não veio.
+- **Botão +**: abre as opções do site, Lançar gasto, Lançar receita (a mesma folha da aba
+  Receitas) e Foto do recibo, de qualquer aba (D-098). A foto do recibo abre o lançar gasto já
+  com a câmera lendo a nota; onde o aparelho não lê, abre o formulário (D-205).
 - **Lançar gasto** (opção do +): o lançamento rápido do site: valor com vírgula (`12,50`,
   `1.234,56`) e aviso de preço acima da média, categoria (Automática ou nova), descrição, cartão
   ou débito/Pix com a conta (a última fica de padrão), a fatura em que a compra cai, à vista,
@@ -348,7 +349,7 @@ Receitas), em [`docs/prints/etapa-4/`](docs/prints/etapa-4/); os da etapa 5 (org
 
 ## Versão e envio
 
-Versão 2.0.0 (`MARKETING_VERSION`), build 8 (`CURRENT_PROJECT_VERSION`, com a develop de 26/11/2026: D-197 a D-200; o build 7 foi enviado em 12/11; o envio seguinte sobe para 9), Bundle ID
+Versão 2.0.0 (`MARKETING_VERSION`), build 9 (`CURRENT_PROJECT_VERSION`, com o aviso de atualizar o app, D-201, e os anúncios do plano gratuito, D-203, e a edição de receita, D-207; o build 7 foi enviado em 12/11 e o 8 é o da release de 27/11; o envio seguinte sobe para 10), Bundle ID
 `br.com.piggu.app`, time `H766LA27ZJ`, assinatura automática. Entitlements: push
 (`aps-environment`, que o Xcode troca para production ao exportar), App Group
 `group.br.com.piggu.app` (o widget também), Entrar com Apple e os domínios associados de

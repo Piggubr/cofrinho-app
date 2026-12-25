@@ -14,6 +14,7 @@ import br.com.piggu.core.data.mesAtual
 import br.com.piggu.core.model.AReceber
 import br.com.piggu.core.model.ContaFixa
 import br.com.piggu.core.model.MembroDaFamilia
+import br.com.piggu.core.model.NovaReceita
 import br.com.piggu.core.model.NovoAReceber
 import br.com.piggu.core.model.Receita
 import br.com.piggu.core.network.ErroDaApi
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.LocalDate
@@ -40,6 +42,24 @@ internal const val SISTEMA = "00000000-0000-0000-0000-000000000000"
 
 /** O campo do "a receber" que barrou o envio, para marcar como inválido. */
 enum class CampoDoAReceber { Quem, Valor }
+
+/** A receita aberta para mudar a descrição, a categoria, o valor, a data e, de quem lançou, o compartilhado. */
+data class EdicaoDaReceita(
+    val receita: Receita,
+    val descricao: String = receita.descricao,
+    val categoria: String = receita.categoria,
+    val valor: BigDecimal? = receita.valor,
+    /** aaaa-mm-dd. */
+    val data: String = receita.data,
+    val compartilhada: Boolean = receita.compartilhado == true,
+    /** Só quem lançou decide se é compartilhada, e só com mais alguém na casa. */
+    val podeCompartilhar: Boolean = false,
+    val salvando: Boolean = false,
+    val erro: MensagemDeErro? = null,
+) {
+    /** A escolhida entra na lista enquanto as categorias não chegam. */
+    fun opcoes(categorias: List<String>): List<String> = if (categoria in categorias) categorias else listOf(categoria) + categorias
+}
 
 /** O que espera o "Apagar" ou o "Parar de repetir" da pessoa (o confirm do site). */
 sealed interface Confirmacao {
@@ -72,6 +92,8 @@ data class EstadoDeReceitas(
     val dataAReceber: String = hoje,
     val faltouNoAReceber: CampoDoAReceber? = null,
     val guardando: Boolean = false,
+    val edicao: EdicaoDaReceita? = null,
+    val categorias: List<String> = emptyList(),
 ) {
     val total: BigDecimal
         get() = (receitas as? Carga.Pronto)?.valor.orEmpty().fold(BigDecimal.ZERO) { soma, receita -> soma + receita.valor }
@@ -139,6 +161,11 @@ class ReceitasViewModel internal constructor(
                     carregar(mes)
                 }
         }
+        viewModelScope.launch {
+            cache.carregar("categorias-de-receita", ListSerializer(String.serializer())) { financas.categoriasDeReceita() }.collect { carga ->
+                if (carga is Carga.Pronto) estadoAtual.update { it.copy(categorias = carga.valor) }
+            }
+        }
     }
 
     fun mudarMes(novo: String) {
@@ -169,6 +196,48 @@ class ReceitasViewModel internal constructor(
     fun receber(conta: AReceber) = executar(Aviso(R.string.a_receber_pagou, listOf(conta.quem))) {
         financas.receber(conta.id)
         mudarMes(estadoAtual.value.mesAtual)
+    }
+
+    // Editar: tocar na receita abre a folha (o PUT /incomes/{id} que o backend já tinha).
+
+    fun abrirEdicao(receita: Receita) = estadoAtual.update {
+        it.copy(edicao = EdicaoDaReceita(receita, podeCompartilhar = receita.usuario == it.eu && it.temCompanhia))
+    }
+
+    private fun editar(mudar: (EdicaoDaReceita) -> EdicaoDaReceita) =
+        estadoAtual.update { e -> e.copy(edicao = e.edicao?.let { mudar(it).copy(erro = null) }) }
+
+    fun mudarDescricaoDaEdicao(descricao: String) = editar { it.copy(descricao = descricao.take(200)) }
+    fun mudarCategoriaDaEdicao(categoria: String) = editar { it.copy(categoria = categoria) }
+    fun mudarValorDaEdicao(valor: BigDecimal?) = editar { it.copy(valor = valor) }
+    fun mudarDataDaEdicao(data: String) = editar { it.copy(data = data) }
+    fun mudarCompartilhadaDaEdicao(compartilhada: Boolean) = editar { it.copy(compartilhada = compartilhada) }
+    fun fecharEdicao() = estadoAtual.update { it.copy(edicao = null) }
+
+    fun salvarEdicao() {
+        val edicao = estadoAtual.value.edicao ?: return
+        if (edicao.salvando) return
+        val descricao = edicao.descricao.trim()
+        val valor = edicao.valor
+        val problema = if (descricao.isEmpty()) R.string.receita_falta_descricao else problemaDoValor(valor, TETO_DA_RECEITA)
+        if (problema != null) {
+            estadoAtual.update { it.copy(edicao = edicao.copy(erro = MensagemDeErro.DoApp(problema))) }
+            return
+        }
+        checkNotNull(valor)
+        estadoAtual.update { it.copy(edicao = edicao.copy(salvando = true, erro = null)) }
+        viewModelScope.launch {
+            try {
+                financas.editarReceita(
+                    edicao.receita.id,
+                    NovaReceita(edicao.data, descricao, edicao.categoria, valor, compartilhado = edicao.compartilhada.takeIf { edicao.podeCompartilhar }),
+                )
+                estadoAtual.update { it.copy(edicao = null, erro = null, aviso = Aviso(R.string.receitas_salva)) }
+                lancamentos.avisar()
+            } catch (falha: ErroDaApi) {
+                estadoAtual.update { it.copy(edicao = it.edicao?.copy(salvando = false, erro = mensagemDeErro(falha))) }
+            }
+        }
     }
 
     fun mudarQuem(quem: String) = estadoAtual.update { it.copy(quem = quem.take(80)) }

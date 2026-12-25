@@ -215,6 +215,34 @@
       />
     </label>
   }
+  @if (auth.usuario()?.role !== 'MEMBRO') {
+    <div class="caixa">
+      @if (auth.usuario()?.avisos?.whatsapp) {
+        <p i18n>
+          WhatsApp ligado: os avisos chegam lá, e você lança mandando "gastei 35 no uber".
+        </p>
+        <button i18n type="button" class="botao contorno pequeno" (click)="desligarWhatsapp()">
+          Desligar o WhatsApp
+        </button>
+      } @else if (codigoDoWhatsapp(); as codigo) {
+        <p i18n>
+          Mande <strong>PIGGU {{ codigo.codigo }}</strong> do seu WhatsApp para o Piggu. O código
+          vale 15 minutos.
+        </p>
+        <a i18n class="botao pequeno" [href]="codigo.link" target="_blank" rel="noopener">
+          Abrir o WhatsApp
+        </a>
+        <button i18n type="button" class="botao contorno pequeno" (click)="recarregarPerfil()">
+          Já mandei
+        </button>
+      } @else {
+        <p i18n>Lance gastos e receba os avisos pelo WhatsApp.</p>
+        <button i18n type="button" class="botao contorno pequeno" (click)="ligarWhatsapp()">
+          Ligar o WhatsApp
+        </button>
+      }
+    </div>
+  }
 </section>
 
 @if (pessoas.temCompanhia()) {
