@@ -40,6 +40,8 @@ import { TutorialDePrimeiroAcesso } from './tutorial';
 import { Tutorial } from '../../core/ui/tutorial';
 import { toqueNaTela } from '../../core/ui/focar';
 import { animarEntrada, caminhoDe, direcaoDaTroca } from './transicao-de-tela';
+import { ChapeuDaMarca } from './chapeu-da-marca';
+import { EnfeitesNaTela } from './enfeites-na-tela';
 
 type Grupo = 'dia-a-dia' | 'planejar' | 'contas' | 'estilo' | 'conta';
 
@@ -128,6 +130,8 @@ export interface GrupoDeMenu {
     Icone,
     LancamentoRapido,
     TutorialDePrimeiroAcesso,
+    ChapeuDaMarca,
+    EnfeitesNaTela,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',

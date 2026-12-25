@@ -154,7 +154,7 @@ fun FormularioDeReceita(estado: EstadoDoFormularioDeReceita, eventos: EventosDoF
 /** As categorias de receita são fixas (GET /incomes/categories): só escolher, sem criar como no gasto. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CategoriaDaReceita(opcoes: List<String>, escolhida: String, aoEscolher: (String) -> Unit) {
+internal fun CategoriaDaReceita(opcoes: List<String>, escolhida: String, aoEscolher: (String) -> Unit) {
     var aberta by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(aberta, { aberta = it }) {
         OutlinedTextField(

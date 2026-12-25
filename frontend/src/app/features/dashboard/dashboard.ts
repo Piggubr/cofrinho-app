@@ -12,6 +12,7 @@ import { Cofrinho, ContaBancaria, Gasto, Visao } from '../../core/api/models';
 import { MoedaPipe, MoedaService } from '../../core/ui/moeda';
 import { AvisosDoMes } from './avisos-do-mes';
 import { ResumoDoMesCard } from './resumo-do-mes';
+import { MetaDoAno } from './meta-do-ano';
 import { PrimeirosPassos } from './primeiros-passos';
 import { AindaDaParaGastar } from './ainda-da-para-gastar';
 import { Objetivos } from './objetivos';
@@ -71,6 +72,7 @@ function totaisPorCategoria(gastos: readonly Gasto[]): TotalPorCategoria[] {
     PessoaPipe,
     ResumoDoMesCard,
     PrimeirosPassos,
+    MetaDoAno,
     AindaDaParaGastar,
     AvisosDoMes,
     Objetivos,

@@ -45,6 +45,8 @@ public class IdentitySecurityConfig {
                             .requestMatchers(HttpMethod.POST, "/api/billing/webhooks/app-store").permitAll()
                             // O Google Play manda um token OIDC do Google, conferido no servico (GooglePlayLoja).
                             .requestMatchers(HttpMethod.POST, "/api/billing/webhooks/google-play").permitAll()
+                            // A Meta tambem nao: o POST e conferido pela assinatura HMAC; o GET pelo token de verificacao.
+                            .requestMatchers("/api/whatsapp/webhook").permitAll()
                             .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
                             // Erro de JavaScript do app: chega sem token, ate da tela de login (ErrosDoAppController).
                             .requestMatchers(HttpMethod.POST, "/api/app/erros").permitAll()

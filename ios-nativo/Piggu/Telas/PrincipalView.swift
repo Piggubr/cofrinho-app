@@ -34,6 +34,9 @@ struct PrincipalView: View {
     /// Os Relatórios abrem dentro do Planejar.
     @State private var relatoriosAbertos = false
 
+    /// O banner do plano gratuito (D-180), so no Painel e nos Lançamentos; segue a sessao na hora.
+    private var mostraAnuncios: Bool { Conta.deveMostrarAnuncios(sessao.usuario, demo: Anuncios.demo) }
+
     /// Ajuste do Perfil: a barra de abas encolhe ao rolar a lista. Desligado, ela fica sempre inteira.
     static let chaveEsconderAbas = "piggu_esconder_abas"
 
@@ -42,7 +45,7 @@ struct PrincipalView: View {
             // A busca e o assistente do topo abrem telas por aqui.
             .environment(\.abrirRota, AbrirRota { abrir($0) })
             .sheet(item: $lancamento) { pedido in
-                LancarGastoView(valorInicial: pedido.valor) { mensagem in
+                LancarGastoView(valorInicial: pedido.valor, lerNotaAoAbrir: pedido.lerNota) { mensagem in
                     versaoDosDados += 1
                     avisar(mensagem)
                     Task { await AtualizadorDoSistema.atualizar(sessao) }
@@ -54,6 +57,8 @@ struct PrincipalView: View {
                     avisar(mensagem)
                 }
             }
+            // Neve e confete de fim de ano (D-208), por cima de tudo e sem receber toque.
+            .overlay { EnfeitesNaTela() }
             .overlay(alignment: .top) {
                 if let aviso {
                     AvisoFlutuante(texto: aviso)
@@ -138,22 +143,24 @@ struct PrincipalView: View {
             if destino == .receitas { mesDasReceitas = mes }
             selecionar(destino)
         }
-            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita)
+            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita, foto: fotografarRecibo)
+            .comBannerDoGratuito(mostraAnuncios)
     }
 
     private var gastos: some View {
         GastosView(versaoDosDados: versaoDosDados, aoLancar: lancar, abrirGasto: $gastoParaAbrir, abrirNoMes: $mesDosGastos, lancamentos: $lancamentos) { versaoDosDados += 1 }
-            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita)
+            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita, foto: fotografarRecibo)
     }
 
     private var receitas: some View {
         ReceitasView(versaoDosDados: versaoDosDados, abrirNoMes: $mesDasReceitas, lancamentos: $lancamentos) { versaoDosDados += 1 }
-            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita)
+            .comBotaoDeLancar(gasto: lancar, receita: lancarReceita, foto: fotografarRecibo)
     }
 
     /// Gastos e Receitas, cada uma com a sua tela, trocadas pelo seletor no topo (D-164).
     private var abaDeLancamentos: some View {
         Group { if lancamentos == .receitas { receitas } else { gastos } }
+            .comBannerDoGratuito(mostraAnuncios)
     }
 
     /// Planejar, com os Relatórios dentro (D-164).
@@ -166,7 +173,7 @@ struct PrincipalView: View {
                     RelatoriosView(versaoDosDados: versaoDosDados, aoLancar: lancar, comPilha: false)
                 }
         }
-        .comBotaoDeLancar(gasto: lancar, receita: lancarReceita)
+        .comBotaoDeLancar(gasto: lancar, receita: lancarReceita, foto: fotografarRecibo)
     }
 
     /// Vai para a aba do destino; receitas e relatorios abrem dentro de Lançamentos e do Planejar.
@@ -185,6 +192,10 @@ struct PrincipalView: View {
 
     private func lancar() {
         lancamento = PedidoDeLancamento(valor: nil)
+    }
+
+    private func fotografarRecibo() {
+        lancamento = PedidoDeLancamento(valor: nil, lerNota: true)
     }
 
     private func lancarReceita() {
@@ -230,19 +241,21 @@ struct PrincipalView: View {
 struct PedidoDeLancamento: Identifiable {
     let id = UUID()
     let valor: Decimal?
+    /// "Foto do recibo" no +: a folha abre ja com a camera lendo a nota.
+    var lerNota = false
 }
 
 private extension View {
     /// O + flutua sobre a lista, acima da barra de abas; a lista ganha folga embaixo para o
     /// ultimo item nao ficar escondido atras dele.
-    func comBotaoDeLancar(gasto: @escaping () -> Void, receita: @escaping () -> Void) -> some View {
+    func comBotaoDeLancar(gasto: @escaping () -> Void, receita: @escaping () -> Void, foto: @escaping () -> Void) -> some View {
         // Folga no fim das listas pelo safe area (IOS-6): o contentMargins nao chegava nas
         // listas de dentro das pilhas e o + cobria o ultimo valor.
         safeAreaInset(edge: .bottom, spacing: 0) {
             Color.clear.frame(height: 80).allowsHitTesting(false).accessibilityHidden(true)
         }
             .overlay(alignment: .bottomTrailing) {
-                BotaoDeLancar(gasto: gasto, receita: receita)
+                BotaoDeLancar(gasto: gasto, receita: receita, foto: foto)
                     .popoverTip(Dicas.Lancar(), arrowEdge: .bottom)
             }
     }

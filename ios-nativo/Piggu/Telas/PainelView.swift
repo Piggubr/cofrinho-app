@@ -104,6 +104,10 @@ struct PainelView: View {
                     }
                     PrimeirosPassos(modelo: modelo, temLimite: modelo.temLimite(nucleo),
                                     temGasto: modelo.temGasto(nucleo), aoLancar: aoLancar, aoImportar: aoMudar)
+                    // Ano Novo (D-208): só com o cartão dos objetivos no Painel, e nunca para o membro.
+                    if sessao.usuario?.role != .membro && painel.visiveis.contains(where: { $0.id == .objetivos }) {
+                        CartaoDaMetaDoAno(modelo: modelo)
+                    }
                     if !modelo.gastosDoMesPassado.isEmpty {
                         CartaoDoMesPassado(modelo: modelo, mes: mes, aoLancar: aoLancar, irPara: ir)
                     }

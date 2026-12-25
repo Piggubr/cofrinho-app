@@ -125,6 +125,12 @@ services:
       APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-}
       APNS_SANDBOX: ${APNS_SANDBOX:-false}
       FCM_CONTA_DE_SERVICO: ${FCM_CONTA_DE_SERVICO:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_NUMERO_ID: ${WHATSAPP_NUMERO_ID:-}
+      WHATSAPP_NUMERO: ${WHATSAPP_NUMERO:-}
+      WHATSAPP_SEGREDO_DO_APP: ${WHATSAPP_SEGREDO_DO_APP:-}
+      WHATSAPP_TOKEN_DE_VERIFICACAO: ${WHATSAPP_TOKEN_DE_VERIFICACAO:-}
+      WHATSAPP_MODELO: ${WHATSAPP_MODELO:-piggu_avisos}
       # Exportar e apagar a conta passa por todos os servicos com dado de pessoas.
       FINANCE_URL: http://finance:8082
       REWARDS_URL: http://rewards:8083
