@@ -48,6 +48,28 @@ describe('EnfeitesDeHoje', () => {
     expect(localStorage.getItem('piggu_meta_ano_fechado')).toBe('2027');
   });
 
+  it('voltar a aba no dia 1/1 troca o gorro pelo chapeu e solta o confete', () => {
+    const enfeites = abrirEm(new Date(2026, 11, 26, 23, 0));
+    expect(enfeites.chapeu()).toBe('gorro');
+    expect(enfeites.confete()).toBe(false);
+
+    vi.setSystemTime(new Date(2027, 0, 1, 9, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(enfeites.chapeu()).toBe('festa');
+    expect(enfeites.neve()).toBe(false);
+    expect(enfeites.confete()).toBe(true);
+  });
+
+  it('o confete volta no ano seguinte e o cartao fechado em dezembro segue fechado em janeiro', () => {
+    localStorage.setItem('piggu_confete_ano', '2027');
+    localStorage.setItem('piggu_meta_ano_fechado', '2027');
+    const enfeites = abrirEm(new Date(2027, 0, 15));
+    expect(enfeites.anoDaMeta()).toBeNull();
+    vi.setSystemTime(new Date(2028, 0, 2));
+    expect(enfeites.usarConfete()).toBe(true);
+  });
+
   it('com a chave desligada o cartao nao aparece', () => {
     localStorage.setItem('piggu_enfeites', '0');
     expect(abrirEm(new Date(2027, 0, 15)).anoDaMeta()).toBeNull();

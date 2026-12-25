@@ -34,4 +34,11 @@ struct EnfeitesTests {
         #expect(defaults.integer(forKey: Enfeites.chaveDoConfete) == 2027)
         #expect(!Enfeites.usarConfete(em: dia(2027, 1, 10), defaults: UserDefaults(suiteName: "EnfeitesTests.vazio")!))
     }
+
+    @Test func confeteVoltaNoAnoSeguinte() {
+        let defaults = UserDefaults(suiteName: "EnfeitesTests.ano")!
+        defaults.removePersistentDomain(forName: "EnfeitesTests.ano")
+        #expect(Enfeites.usarConfete(em: dia(2027, 1, 1), defaults: defaults))
+        #expect(Enfeites.usarConfete(em: dia(2028, 1, 2), defaults: defaults))
+    }
 }

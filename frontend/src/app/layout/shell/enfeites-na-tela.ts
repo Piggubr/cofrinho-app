@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { EnfeitesDeHoje } from '../../core/ui/enfeites-de-hoje';
 
 interface Pedaco {
@@ -113,11 +113,9 @@ export class EnfeitesNaTela {
   protected readonly enfeites = inject(EnfeitesDeHoje);
   protected readonly neve = pedacos(30, ['#ffffff']);
   protected readonly confetes = pedacos(80, CORES_DO_CONFETE);
-  protected readonly confete = signal(this.enfeites.usarConfete());
+  protected readonly confete = this.enfeites.confete;
 
   constructor() {
-    if (this.confete()) {
-      setTimeout(() => this.confete.set(false), 4000);
-    }
+    this.enfeites.tentarConfete();
   }
 }

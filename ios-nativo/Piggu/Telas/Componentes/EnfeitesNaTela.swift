@@ -5,7 +5,13 @@ import SwiftUI
 struct EnfeitesNaTela: View {
     @AppStorage(Enfeites.chave) private var ligados = true
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    /// Lida a cada volta ao app: o app aberto no dia 31 continua vivo no dia 1.
+    @Environment(\.scenePhase) private var fase
+    @Environment(TravaDoApp.self) private var trava: TravaDoApp?
     @State private var confete = false
+
+    /// À vista e destravado: atrás da trava o confete passaria sem ninguém ver.
+    private var podeFestejar: Bool { fase == .active && trava?.travado != true }
 
     var body: some View {
         Group {
@@ -17,8 +23,8 @@ struct EnfeitesNaTela: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .ignoresSafeArea()
-        .task {
-            guard ligados && !reduzirMovimento && Enfeites.usarConfete() else { return }
+        .task(id: podeFestejar) {
+            guard podeFestejar, ligados, !reduzirMovimento, Enfeites.usarConfete() else { return }
             confete = true
             try? await Task.sleep(for: .seconds(4))
             confete = false
@@ -92,8 +98,11 @@ private struct ConfeteNaTela: View {
 /// Gorro de Papai Noel (1/12 a 26/12) ou chapéu de festa (27/12 a 6/1) no canto do porquinho do topo.
 struct ChapeuDaMarca: View {
     @AppStorage(Enfeites.chave) private var ligados = true
+    /// Lido para redesenhar ao voltar ao app, com a data do dia.
+    @Environment(\.scenePhase) private var fase
 
     var body: some View {
+        let _ = fase
         let hoje = Enfeites.de(.now)
         Group {
             if ligados && hoje.gorro {

@@ -21,14 +21,12 @@ import br.com.piggu.core.model.Usuario
 import br.com.piggu.core.network.AvisoDeVersao
 import br.com.piggu.core.network.ServicoDeFinancas
 import br.com.piggu.core.ui.chapeuDoDia
-import br.com.piggu.core.ui.enfeitesDe
 import br.com.piggu.core.ui.formatos.formatarCotacao
 import br.com.piggu.feature.login.esquecerAContaDoGoogle
 import br.com.piggu.feature.perfil.IconeDoApp
 import br.com.piggu.feature.perfil.IconesDoApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,40 +68,38 @@ class AppViewModel @Inject constructor(
     private val financas: ServicoDeFinancas,
     private val conversa: ConversaGuardada,
     private val iconesDoApp: IconesDoApp,
+    private val enfeites: EnfeitesDoApp,
     aviso: AvisoDeVersao,
 ) : ViewModel() {
 
     private val cotacao = MutableStateFlow<Cotacao?>(null)
-
-    /** Os enfeites do dia em que o app abriu (D-208). */
-    private val hoje = enfeitesDe(LocalDate.now())
 
     private val confeteNaTela = MutableStateFlow(false)
 
     /** Confete do Ano Novo: uns 4 segundos, uma vez por ano neste aparelho. */
     val confete: StateFlow<Boolean> = confeteNaTela
 
-    /** A tela pede ao abrir, só sem o movimento reduzido: com ele, o ano não é marcado. */
+    /** A tela pede ao abrir e ao voltar, destravada e sem o movimento reduzido (com ele, o ano não é marcado). */
     fun pedirConfete() {
-        if (!hoje.confete) return
         viewModelScope.launch {
-            val ano = LocalDate.now().year
-            if (!preferencias.enfeites.first() || preferencias.confeteAno.first() == ano) return@launch
-            preferencias.marcarConfete(ano)
+            if (!enfeites.pedirConfete()) return@launch
             confeteNaTela.value = true
             delay(4_000)
             confeteNaTela.value = false
         }
     }
 
+    /** De volta ao app: relê a data (a neve sai no dia 27, o chapéu entra). */
+    fun voltou() = enfeites.voltou()
+
     val estado: StateFlow<EstadoDoApp> = combine(
         sessao.estado,
         aviso.precisaAtualizar,
         combine(preferencias.cor, preferencias.modo, preferencias.coresDoCelular, preferencias.fundoPreto, preferencias.voltouAoPadrao, ::Aparencia),
         cotacao,
-        combine(iconesDoApp.escolhido, preferencias.enfeites, ::Pair),
-    ) { sessao, atualizar, aparencia, cotacao, (icone, enfeitesLigados) ->
-        val enfeites = hoje.takeIf { enfeitesLigados }
+        combine(iconesDoApp.escolhido, preferencias.enfeites, enfeites.hoje, ::Triple),
+    ) { sessao, atualizar, aparencia, cotacao, (icone, enfeitesLigados, hoje) ->
+        val doDia = hoje.takeIf { enfeitesLigados }
         val usuario = (sessao as? EstadoDaSessao.Logado)?.usuario
         EstadoDoApp(
             raiz = when {
@@ -111,7 +107,7 @@ class AppViewModel @Inject constructor(
                 sessao is EstadoDaSessao.Verificando -> Raiz.Abrindo
                 usuario == null -> Raiz.Login
                 usuario.pendencia != null -> Raiz.Pendente(usuario.pendencia!!)
-                else -> Raiz.Logado(usuario.paraAMoldura(cotacao).copy(marca = icone.previa.takeIf { icone != IconeDoApp.Padrao }, chapeu = enfeites?.chapeuDoDia))
+                else -> Raiz.Logado(usuario.paraAMoldura(cotacao).copy(marca = icone.previa.takeIf { icone != IconeDoApp.Padrao }, chapeu = doDia?.chapeuDoDia))
             },
             // Antes do login o plano não se sabe: a cor escolhida vale (tema.ts).
             cor = VarianteDeCor.deId(aparencia.cor).efetiva(usuario?.ehPremium),
@@ -119,7 +115,7 @@ class AppViewModel @Inject constructor(
             coresDoCelular = aparencia.coresDoCelular,
             fundoPreto = aparencia.fundoPreto,
             avisarCorPadrao = aparencia.voltou,
-            neve = enfeites?.neve == true,
+            neve = doDia?.neve == true,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, EstadoDoApp())
 

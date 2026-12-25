@@ -53,6 +53,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -179,9 +180,14 @@ fun PigguApp(
                     AppLogado(raiz.perfil, todosOsLinks, avisos, abrirNoSite, viewModel::sair)
                 }
                 // Neve e confete de fim de ano (D-208), por cima das telas e abaixo da trava; sem toque.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.voltou() }
                 if (!menosMovimento()) {
                     val confete by viewModel.confete.collectAsStateWithLifecycle()
-                    LaunchedEffect(Unit) { viewModel.pedirConfete() }
+                    // Só com o app destravado e à vista: atrás da trava o confete passaria sem ninguém ver.
+                    LifecycleResumeEffect(trava.travado) {
+                        if (trava.travado == false) viewModel.pedirConfete()
+                        onPauseOrDispose {}
+                    }
                     if (estado.neve) NeveNaTela()
                     if (confete) ConfeteNaTela()
                 }
