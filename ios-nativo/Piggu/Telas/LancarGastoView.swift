@@ -8,6 +8,8 @@ import SwiftUI
 struct LancarGastoView: View {
     /// Vem preenchido pelo link ou atalho (piggu://gasto?valor=12.50).
     var valorInicial: Decimal?
+    /// "Foto do recibo" no +: abre ja lendo a nota, onde o aparelho le (D-205).
+    var lerNotaAoAbrir = false
     /// Lancado (ou guardado sem rede), com a mensagem para o aviso.
     let aoSalvar: (String) -> Void
 
@@ -139,8 +141,12 @@ struct LancarGastoView: View {
                 if let valorInicial, valorDigitado.isEmpty {
                     valorDigitado = Formatos.valorParaDigitar(valorInicial)
                 }
-                // Travado (aberto pelo widget ou pela Siri), o teclado subiria por cima da trava.
-                if !trava.travado { focado = .valor }
+                if lerNotaAoAbrir, LeitorDeNota.disponivel {
+                    lendoNota = true
+                } else if !trava.travado {
+                    // Travado (aberto pelo widget ou pela Siri), o teclado subiria por cima da trava.
+                    focado = .valor
+                }
             }
             .onChange(of: trava.travado) { _, travado in
                 if !travado, valorDigitado.isEmpty { focado = .valor }
