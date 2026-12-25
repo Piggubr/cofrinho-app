@@ -50,7 +50,7 @@
     <springdoc.version>3.3.0</springdoc.version>
     <!-- Biblioteca oficial da Apple para conferir a compra no app (JWS do StoreKit 2 e
          App Store Server Notifications V2). D-094. -->
-    <app-store-server-library.version>5.2.0</app-store-server-library.version>
+    <app-store-server-library.version>6.0.0</app-store-server-library.version>
     <!-- Cliente oficial da Google Play Developer API (subscriptionsv2.get e acknowledge) para
          conferir a compra no app Android, com a conta de servico pelo google-auth-library. -->
     <google-androidpublisher.version>v3-rev20260924-2.0.0</google-androidpublisher.version>
