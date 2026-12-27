@@ -30,7 +30,7 @@ private struct ExclusaoDaConta: ViewModifier {
                 }
                 Button("Cancelar", role: .cancel) { digitado = "" }
             } message: {
-                Text("Excluir sua conta apaga tudo o que você lançou. Se você for a última pessoa da família, tudo da família é apagado. Se outras pessoas ficarem, as categorias que você criou ficam com elas, sem o seu nome. Uma assinatura Premium feita por você é cancelada. Isso não tem volta. Digite EXCLUIR para confirmar.")
+                Text("Excluir sua conta apaga tudo o que você lançou. Se você for a última pessoa da família, tudo da família é apagado. Se outras pessoas ficarem, as categorias que você criou ficam com elas, sem o seu nome. A assinatura Premium feita pelo site é cancelada. A feita pela App Store ou pelo Google Play não: cancele antes na loja, senão a cobrança continua (no iPhone, em Ajustes, no seu nome, Assinaturas). Isso não tem volta. Digite EXCLUIR para confirmar.")
             }
             .alert("Não deu para excluir a conta", isPresented: Binding(get: { erro != nil }, set: { if !$0 { erro = nil } })) {
                 Button("OK", role: .cancel) {}

@@ -27,6 +27,12 @@ struct PremiumView: View {
             : plano.planoCasal ? String(localized: "Premium casal") : String(localized: "Premium")
     }
 
+    /// A lista vem do backend, igual para todos os apps. Aqui sai o que nao vale no iPhone: a nota e
+    /// lida no aparelho, sem limite em nenhum plano, e sem o id do banner ninguem ve anuncio (D-209).
+    nonisolated static func itensNoIPhone(_ itens: [String], temAnuncio: Bool) -> [String] {
+        itens.filter { !$0.hasPrefix("Leitura de nota fiscal") && (temAnuncio || $0 != "Sem anúncios nos apps") }
+    }
+
     /// O que a pessoa le sobre a assinatura que ja existe, como na tela de planos do site.
     nonisolated static func detalhe(_ plano: PlanoDaConta) -> String? {
         guard plano.plano == .premium else { return nil }
@@ -76,8 +82,8 @@ struct PremiumView: View {
             case let .pronto(plano, guardadoEm):
                 if let guardadoEm { AvisoDeGuardado(guardadoEm: guardadoEm) }
                 situacao(plano, guardado: guardadoEm != nil)
-                itens("O que o Premium tem", plano.premium)
-                itens("Gratuito", plano.gratuito)
+                itens("O que o Premium tem", Self.itensNoIPhone(plano.premium, temAnuncio: Anuncios.idDoBanner != nil))
+                itens("Gratuito", Self.itensNoIPhone(plano.gratuito, temAnuncio: Anuncios.idDoBanner != nil))
             }
         }
         .scrollContentBackground(.hidden)
@@ -143,7 +149,7 @@ struct PremiumView: View {
                     .accessibilityHidden(true)
                 Text("Piggu Premium").font(.sora(.title, peso: .bold))
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(plano.premium.filter { $0 != "Tudo do gratuito" }, id: \.self) { item in
+                    ForEach(Self.itensNoIPhone(plano.premium, temAnuncio: Anuncios.idDoBanner != nil).filter { $0 != "Tudo do gratuito" }, id: \.self) { item in
                         Label(item, systemImage: "checkmark.circle.fill")
                             .font(.sora(.subheadline))
                             .symbolRenderingMode(.hierarchical)
