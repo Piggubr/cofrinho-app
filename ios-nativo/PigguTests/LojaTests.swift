@@ -30,6 +30,13 @@ struct LojaTests {
         #expect(PremiumView.detalhe(peloIPhone)?.contains("App Store") == true)
     }
 
+    @Test func listaDoPremiumSoTemOQueValeNoIPhone() {
+        let itens = ["Mural de fotos", "Leitura de nota fiscal pela foto sem limite",
+                     "Leitura de nota fiscal pela foto: 10 por mês por família", "Sem anúncios nos apps"]
+        #expect(PremiumView.itensNoIPhone(itens, temAnuncio: false) == ["Mural de fotos"])
+        #expect(PremiumView.itensNoIPhone(itens, temAnuncio: true) == ["Mural de fotos", "Sem anúncios nos apps"])
+    }
+
     @Test func produtosDoArquivoDeTesteBatemComOsDoApp() async throws {
         let sessao = try SKTestSession(configurationFileNamed: "Piggu")
         sessao.disableDialogs = true

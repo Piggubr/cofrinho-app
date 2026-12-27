@@ -200,6 +200,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-206](#d-206-whatsapp-pela-cloud-api-da-meta-lançar-por-mensagem-e-receber-os-avisos-do-dia) | WhatsApp pela Cloud API da Meta: lançar por mensagem e receber os avisos do dia | Valendo |
 | [D-207](#d-207-editar-receita-no-site-no-ios-e-no-android-a-folha-de-editar-gasto-do-android-rola) | Editar receita no site, no iOS e no Android; a folha de editar gasto do Android rola | Valendo |
 | [D-208](#d-208-enfeites-de-fim-de-ano-pela-data-do-aparelho-com-chave-para-desligar) | Enfeites de fim de ano pela data do aparelho, com chave para desligar | Valendo |
+| [D-209](#d-209-no-iphone-excluir-a-conta-avisa-da-cobrança-da-loja-e-o-premium-só-lista-o-que-vale-nele) | No iPhone, excluir a conta avisa da cobrança da loja e o Premium só lista o que vale nele | Valendo |
 
 ---
 
@@ -2225,3 +2226,14 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: o servidor dizer qual enfeite vale, que liga e desliga sem versão nova mas pede rota e publicação para um enfeite; guardar a escolha de desligar na conta, que também mexe no servidor para pouco ganho.
 - Consequências: mudar uma data pede versão nova dos apps; o site muda no deploy. Os apps nativos saem depois do Natal de 2026, então a neve deles só aparece em 2027. As capturas Roborazzi do Android (`android-nativo/docs/prints/enfeites/`) mostram só o topo, porque as do Painel fixam 28/10; o cartão foi conferido no emulador com a data mudada e no simulador com a data fixada num build temporário.
 - Onde ver: `frontend/src/app/core/ui/enfeites.ts`, `frontend/src/app/core/ui/enfeites-de-hoje.ts`, `frontend/src/app/layout/shell/enfeites-na-tela.ts`, `frontend/src/app/layout/shell/chapeu-da-marca.ts`, `frontend/src/app/features/dashboard/meta-do-ano.ts`, `ios-nativo/Piggu/Core/Design/Enfeites.swift`, `ios-nativo/Piggu/Telas/Componentes/EnfeitesNaTela.swift`, `ios-nativo/Piggu/Telas/Painel/CartaoDaMetaDoAno.swift`, `android-nativo/core/ui/src/main/kotlin/br/com/piggu/core/ui/Enfeites.kt`, `android-nativo/core/datastore/src/main/kotlin/br/com/piggu/core/datastore/PreferenciasDoAparelho.kt`, `android-nativo/feature/painel/src/main/kotlin/br/com/piggu/feature/painel/PainelViewModel.kt`
+
+## D-209: No iPhone, excluir a conta avisa da cobrança da loja e o Premium só lista o que vale nele
+- Data: 27/12/2026
+- Situação: Valendo
+- Decidido por: o Dudu pediu as correções; o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: a Apple pediu mais informações na revisão do 2.0.0. Ao preparar a resposta, vimos que o aviso de excluir a conta dizia que a assinatura Premium é cancelada, mas `MinhaContaService.excluir` só encerra a da Stripe: a da loja continua cobrando. E a tela do Premium vendia "Leitura de nota fiscal sem limite" e "Sem anúncios", que no iPhone não mudam nada: a nota é lida no aparelho, sem limite (D-205), e o build sem o id da AdMob não tem anúncio (D-203).
+- Decisão: o aviso diz que só a assinatura do site é cancelada e ensina a cancelar a da loja antes. `PremiumView.itensNoIPhone` tira das duas listas a leitura de nota e, sem o id do banner, o "Sem anúncios nos apps", que volta sozinho quando o id existir. Build 10.
+- Alternativas: mudar a lista no backend, que é a mesma para o site e o Android, onde os itens valem; cancelar a assinatura da Apple pelo servidor, que a Apple não oferece.
+- Consequências: o filtro compara o texto do backend; mudar esses textos em `PlanoResponse` pede mudar aqui. O site e o Android ainda têm o aviso antigo de exclusão.
+- Onde ver: `ios-nativo/Piggu/Telas/Entrada/ExclusaoDaConta.swift`, `ios-nativo/Piggu/Telas/Conta/PremiumView.swift`, `ios-nativo/PigguTests/LojaTests.swift`
