@@ -9,7 +9,7 @@ Por que as coisas são como são: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 | Pasta | O que é |
 |---|---|
-| [`backend/`](backend/) | Sete microserviços em Java 21 com Spring Boot 4.0 e PostgreSQL |
+| [`backend/`](backend/) | Sete microserviços em Java 21 com Spring Boot 4.2 e PostgreSQL |
 | [`frontend/`](frontend/) | Aplicação Angular 22 com componentes standalone e signals |
 | [`ios-nativo/`](ios-nativo/) | App iOS nativo, em Swift e SwiftUI |
 | [`android-nativo/`](android-nativo/) | App Android nativo, em Kotlin e Jetpack Compose |

@@ -11,9 +11,13 @@ updates:
     groups:
       spring:
         patterns: ["org.springframework*"]
-    # Boot 4.1 so quando o Spring Cloud dele sair do milestone.
+    # Boot e Spring Cloud trocam de linha juntos e na mao (D-210): o Dependabot so sobe a
+    # correcao. O Cloud 2026.0 e do Boot 4.2; a linha nova do Cloud com o Boot antigo quebra o
+    # gateway.
     ignore:
       - dependency-name: "org.springframework.boot:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "org.springframework.cloud:*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: npm
