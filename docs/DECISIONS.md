@@ -33,6 +33,7 @@ no fim, em vez de ganhar um motivo inventado.
 | [D-085](#d-085-fatura-paga-só-sai-do-a-pagar) | Fatura paga só sai do "a pagar" | Valendo |
 | [D-087](#d-087-salário-em-duas-parcelas-numa-receita-só) | Salário em duas parcelas numa receita só | Valendo |
 | [D-148](#d-148-o-dia-1-lança-o-que-a-última-rodada-do-mês-passado-perdeu) | O dia 1 lança o que a última rodada do mês passado perdeu | Valendo |
+| [D-210](#d-210-spring-boot-42-com-spring-cloud-20260-trocados-juntos) | Spring Boot 4.2 com Spring Cloud 2026.0, trocados juntos | Valendo |
 | **Segurança e privacidade** | | |
 | [D-012](#d-012-dois-tokens-access-curto-e-refresh-longo) | Dois tokens: access curto e refresh longo | Valendo |
 | [D-013](#d-013-serviço-recusa-subir-com-segredo-fraco) | Serviço recusa subir com segredo fraco | Valendo |
@@ -209,7 +210,7 @@ no fim, em vez de ganhar um motivo inventado.
 - Data: 14/09/2026 (primeiro commit do `backend/`)
 - Situação: Valendo
 - Contexto: o sistema era um `Code.gs` de 1542 linhas com 32 ações num `else if` e uma planilha Google de 14 abas como banco. Sem transação, com uma trava (`LockService`) que parava o script inteiro e um front de 21 arquivos JS com variáveis globais.
-- Decisão: sete microserviços em Java 21 com Spring Boot (hoje 4.0) e PostgreSQL, mais a biblioteca `piggu-common`. As regras de negócio do Apps Script foram mantidas, inclusive as menos óbvias.
+- Decisão: sete microserviços em Java 21 com Spring Boot (hoje 4.2, D-210) e PostgreSQL, mais a biblioteca `piggu-common`. As regras de negócio do Apps Script foram mantidas, inclusive as menos óbvias.
 - Alternativas: um monolito ou outras linguagens. Segundo o Dudu (26/10/2026), os microserviços facilitam a manutenção do código, e Java e Spring são as tecnologias que ele conhece.
 - Consequências: cada ação antiga tem um endereço novo no mapa de migração. O histórico da planilha ainda precisa de um importador.
 - Onde ver: [backend/README.md](../backend/README.md), [Mapa de migração](../backend/README.md#mapa-de-migração), [README.md, "De onde veio"](../README.md#de-onde-veio)
@@ -2225,3 +2226,14 @@ D-008, D-045, D-047, D-049, D-069, D-070 e D-071.
 - Alternativas: o servidor dizer qual enfeite vale, que liga e desliga sem versão nova mas pede rota e publicação para um enfeite; guardar a escolha de desligar na conta, que também mexe no servidor para pouco ganho.
 - Consequências: mudar uma data pede versão nova dos apps; o site muda no deploy. Os apps nativos saem depois do Natal de 2026, então a neve deles só aparece em 2027. As capturas Roborazzi do Android (`android-nativo/docs/prints/enfeites/`) mostram só o topo, porque as do Painel fixam 28/10; o cartão foi conferido no emulador com a data mudada e no simulador com a data fixada num build temporário.
 - Onde ver: `frontend/src/app/core/ui/enfeites.ts`, `frontend/src/app/core/ui/enfeites-de-hoje.ts`, `frontend/src/app/layout/shell/enfeites-na-tela.ts`, `frontend/src/app/layout/shell/chapeu-da-marca.ts`, `frontend/src/app/features/dashboard/meta-do-ano.ts`, `ios-nativo/Piggu/Core/Design/Enfeites.swift`, `ios-nativo/Piggu/Telas/Componentes/EnfeitesNaTela.swift`, `ios-nativo/Piggu/Telas/Painel/CartaoDaMetaDoAno.swift`, `android-nativo/core/ui/src/main/kotlin/br/com/piggu/core/ui/Enfeites.kt`, `android-nativo/core/datastore/src/main/kotlin/br/com/piggu/core/datastore/PreferenciasDoAparelho.kt`, `android-nativo/feature/painel/src/main/kotlin/br/com/piggu/feature/painel/PainelViewModel.kt`
+
+## D-210: Spring Boot 4.2 com Spring Cloud 2026.0, trocados juntos
+- Data: 01/01/2027
+- Situação: Valendo
+- Decidido por: o Dudu pediu para sair do Spring Boot 4.0; a versão de destino e o como, o assistente, dentro da autonomia recebida
+- Registrado por: Claude
+- Contexto: o suporte gratuito do Spring Boot 4.0 acabou em 31/12/2026, e falha de segurança nova não seria mais corrigida nele. O 4.0 tinha ficado porque o Spring Cloud do gateway ainda não tinha versão estável para o Boot seguinte. O Spring Cloud 2026.0 saiu em 20/11/2026, feito para o Boot 4.2. O Dependabot tentou subir só o Cloud, com o Boot 4.0 (#225 e #236), e o gateway quebrou.
+- Decisão: Spring Boot 4.2.1 e Spring Cloud 2026.0.1, com suporte gratuito até 31/12/2027. Os dois mudam de linha sempre juntos e na mão; o Dependabot só sobe a correção de cada um. Sai a versão do Tomcat fixada no `pom.xml`, porque o Boot 4.2.1 já traz a 11.0.30.
+- Alternativas: o Boot 4.1, com mudança menor, mas suporte só até 31/07/2027; pagar o suporte estendido do 4.0.
+- Consequências: a API e o banco não mudam. Antes de dezembro de 2027 é preciso trocar de linha de novo. O gateway passa a recusar WebSocket de outra origem, que o Piggu não usa.
+- Onde ver: `backend/pom.xml`, `.github/dependabot.yml`

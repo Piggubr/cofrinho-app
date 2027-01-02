@@ -26,6 +26,11 @@ export const routes: Routes = [
     path: 'termos',
     loadComponent: () => import('./features/legal/termos').then((m) => m.Termos),
   },
+  // Aberta: a App Store pede uma URL de suporte com contato.
+  {
+    path: 'suporte',
+    loadComponent: () => import('./features/legal/suporte').then((m) => m.Suporte),
+  },
   // Aberta: o Google Play pede um link que funcione sem o app (D-197).
   {
     path: 'excluir-conta',
